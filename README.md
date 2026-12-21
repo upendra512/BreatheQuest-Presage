@@ -16,9 +16,10 @@ For genuine live mode:
 1. Register for a free API key at https://physiology.presagetech.com/. Use free access only; do not upgrade to a paid plan or enter billing details. Verify the available free credits. If there is no free capacity, stop and contact the organizer.
 2. Stop the server, then in the same local PowerShell:
    ```powershell
-   $env:PRESAGE_API_KEY = "YOUR_FREE_DEVELOPER_KEY"
-   npm start
+   $env:PRESAGE_API_KEY = [System.Net.NetworkCredential]::new("", (Read-Host "Paste your Presage API key" -AsSecureString)).Password
+   try { npm start } finally { Remove-Item Env:PRESAGE_API_KEY -ErrorAction SilentlyContinue }
    ```
+   Copy the key from your developer dashboard directly into the hidden prompt; never put it in chat, source code, screenshots, or command-line arguments. After stopping the server, clear your clipboard if you copied the key and check that the environment variable is gone.
 3. Open the local page. Read the camera disclosure, explicitly check consent, then choose **Connect live SmartSpectra**. Center yourself with chest visible and normal lighting; breathe normally. Wait for VALIDATED and a count of live samples. The current visualization and ship motion respond to actual SDK data.
 4. Move using keyboard or onscreen controls. Stop motion near a lifeform to scan (do not hold your breath). Observe live currents, loss-of-signal neutral behavior, and manual fallback. Stop at any time. Session cap: 2 minutes; page heartbeat lease: 10 seconds.
 5. Record real live SDK behavior and the stop/clear state. A screenshot of practice mode is not live evidence. The contest requires a demo clearly showing the live Presage signal; public hosting is optional, but a public source repo and DEV post are required. Only publish after real verification.
