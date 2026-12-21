@@ -1,0 +1,58 @@
+import {randomBytes} from 'node:crypto';
+import {TideSignal} from './signal.mjs';
+export class CameraSession {
+  constructor(makeAdapter, clock=Date.now) {
+    this.makeAdapter=makeAdapter;this.clock=clock;this.tokens=new Map();this.signal=new TideSignal(clock);
+    this.owner=null;this.state='idle';this.generation=0;this.hint='Camera is off';
+  }
+  issue() {
+    const now=this.clock();
+    for(const [t,time] of this.tokens)if(t!==this.owner&&now-time>3600000)this.tokens.delete(t);
+    while(this.tokens.size>=64){const t=[...this.tokens.keys()].find(t=>t!==this.owner);this.tokens.delete(t);}
+    const token=randomBytes(24).toString('hex');this.tokens.set(token,now);return token;
+  }
+  authorized(token){return this.tokens.has(token);}
+  async start(token,key){
+    if(!this.authorized(token))throw Error('Invalid session');
+    if(this.owner||this.state==='stopping')throw Error('Camera is occupied. Stop the active tab first.');
+    if(!key)throw Error('Set PRESAGE_API_KEY in your terminal before starting.');
+    this.owner=token;this.state='starting';this.hint='Connecting to SmartSpectra';this.signal.reset();
+    this.started=this.lastPing=this.clock();const id=++this.generation;const current=()=>id===this.generation;
+    this.pending=(async()=>{
+      let adapter;
+      try{
+        adapter=await this.makeAdapter(key,{
+          status:status=>{if(current()&&status===3){this.state='measuring';this.hint='Breathe normally.';}else if(current()&&status===5)void this.stop(token,'Camera processing failed.');},
+          validation:(code,description)=>{if(current()){this.signal.validate(code);this.hint=code===0?'Signal validated; breathe normally.':String(description||'Adjust framing and lighting.').slice(0,150).replaceAll(key,'[redacted]');}},
+          sample:(value,ts)=>{if(current())this.signal.ingest(value,ts);},
+          error:()=>{if(current())void this.stop(token,'SmartSpectra session closed after an error.');}
+        });
+        if(!current()){await adapter.close();return;}
+        this.adapter=adapter;this.sdkVersion=adapter.version;adapter.start();
+      }catch{
+        if(current()){this.hint='Camera unavailable. Verify the key, permissions and camera in your terminal.';this.generation++;this.signal.reset();this.adapter=null;this.owner=null;this.state='idle';if(adapter)await adapter.close().catch(()=>{});throw Error(this.hint);}
+      }
+    })();
+    await this.pending;
+    return this.state;
+  }
+  async stop(token,reason='Camera stopped and signal cleared.'){
+    if(this.owner!==token)return false;
+    if(this.state==='stopping')return this.stopping;
+    this.stopping=this.teardown(reason);return this.stopping;
+  }
+  async teardown(reason){
+    ++this.generation;this.state='stopping';this.signal.reset();this.hint=reason;
+    const current=this.adapter;this.adapter=null;
+    // Pending native initialization can never start an invalidated session.
+    try{if(current)await current.close();await this.pending?.catch(()=>{});}catch{}
+    finally{this.owner=null;this.state='idle';this.signal.reset();}
+    return true;
+  }
+  status(token){
+    if(this.owner!==token)return {live:false,tide:0,samples:0,quality:'off',state:'idle',hint:this.owner?'Camera occupied in another tab.':this.hint,secondsRemaining:0};
+    this.lastPing=this.clock();
+    return {...this.signal.snapshot(),state:this.state,hint:this.hint,sdkVersion:this.sdkVersion,secondsRemaining:Math.max(0,Math.ceil((120000-(this.clock()-this.started))/1000))};
+  }
+  async tick(){if(this.owner&&this.state!=='stopping'&&(this.clock()-this.lastPing>10000||this.clock()-this.started>=120000))await this.stop(this.owner,'Camera session expired automatically.');}
+}

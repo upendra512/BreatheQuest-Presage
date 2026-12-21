@@ -1,0 +1,34 @@
+import http from 'node:http';
+import {readFile} from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import {CameraSession} from './camera-session.mjs';
+import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
+const port=Number(process.env.PORT||4173),host='127.0.0.1',origin='http://'+host+':'+port;
+const camera=new CameraSession(makeSmartSpectraAdapter);
+const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css"};
+function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
+const server=http.createServer(async (req,res)=>{
+  if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
+  const url=new URL(req.url,origin);
+  if(req.method==='GET' && url.pathname==='/api/session') {
+    return json(res,200,{token:camera.issue(),ready:!!process.env.PRESAGE_API_KEY,state:'idle'});
+  }
+  if(req.method==='POST'&&url.pathname.startsWith('/api/')){
+    if(req.headers.origin!==origin||!camera.authorized(req.headers['x-session-token']))return json(res,403,{error:'Consent session required'});
+    const token=req.headers['x-session-token'];
+    if(url.pathname==='/api/start'){if(req.headers['x-camera-consent']!=='yes')return json(res,403,{error:'Explicit camera consent required'});try {const state=await camera.start(token,process.env.PRESAGE_API_KEY);return json(res,200,{state});}catch(e){return json(res,400,{error:e.message});}}
+    if(url.pathname==='/api/stop'){await camera.stop(token);return json(res,200,{state:'idle'});}
+    if(url.pathname==='/api/status'){return json(res,200,camera.status(token));}
+    return json(res,404,{error:'Unknown route'});
+  }
+  if(req.method==='GET'&&Object.hasOwn(allowed,url.pathname)){
+    try{
+      const file=allowed[url.pathname],data=await readFile(fileURLToPath(new URL('./public/'+file,import.meta.url)));
+      res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':'text/css','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff'});res.end(data);
+    }catch{json(res,500,{error:'Unable to load local interface'});}return;
+  }
+  json(res,404,{error:'Not found'});
+});
+setInterval(()=>void camera.tick(),1000).unref();
+for(const name of ['SIGINT','SIGTERM'])process.on(name,async()=>{await camera.stop(camera.owner);server.close(()=>process.exit(0));});
+server.listen(port,host,()=>console.log('BreatheQuest: '+origin+' (local only; camera off)'));

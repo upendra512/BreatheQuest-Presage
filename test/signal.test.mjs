@@ -1,0 +1,17 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {TideSignal,extractChest} from '../signal.mjs';
+function create(){let t=100;const s=new TideSignal(()=>t);return {s,tick:n=>t+=n};}
+test('does not accept unvalidated signal',()=>{const {s}=create();assert.equal(s.ingest(1,1),false);assert.equal(s.snapshot().live,false)});
+test('requires fresh monotonic observations and warms up',()=>{const {s,tick}=create();s.validate(0);for(let i=1;i<=8;i++){tick(100);assert.equal(s.ingest(Math.sin(i),i),true)}assert.equal(s.snapshot().live,true);assert.equal(s.ingest(8,8),false);assert.equal(s.snapshot().samples,8);assert.ok(Math.abs(s.snapshot().tide)<=1)});
+test('stale signal fails neutral; reacquires only after warm-up',()=>{const {s,tick}=create();s.validate(0);for(let i=1;i<=8;i++)s.ingest(i,i);tick(5000);assert.equal(s.snapshot().live,false);assert.equal(s.snapshot().tide,0);s.ingest(100,9);assert.equal(s.snapshot().live,false)});
+test('quality loss discards prior signal',()=>{const {s}=create();s.validate(0);for(let i=0;i<8;i++)s.ingest(i,i);s.validate(7);assert.equal(s.snapshot().tide,0);s.validate(0);s.ingest(1,9);assert.equal(s.snapshot().live,false)});
+test('flat signals, NaN and absent metrics are safe',()=>{const {s}=create();s.validate(0);for(let i=0;i<8;i++)s.ingest(1,i);assert.equal(s.snapshot().tide,0);assert.equal(s.ingest(NaN,10),false);assert.equal(extractChest({}),undefined);assert.equal(extractChest({breathing:{upperTrace:[{value:3}]}}),3)});
+test('reset clears session and samples',()=>{const {s}=create();s.validate(0);s.ingest(12,1);s.reset();assert.deepEqual(s.snapshot(),{live:false,tide:0,samples:0,quality:'reposition'})});
+test('official SDK protobuf decoder is compatible with game adapter (synthetic test packet only)',async()=>{
+  const {Metrics,decodeMetrics}=await import('@smartspectra/node-sdk/messages');
+  const input=Metrics.create({breathing:{upperTrace:[{value:.4},{value:.9}]}});
+  const wire=Metrics.encode(input).finish();
+  const sample=extractChest(decodeMetrics(Buffer.from(wire)));
+  assert.ok(Math.abs(sample-.9)<1e-5);
+});

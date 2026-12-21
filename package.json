@@ -1,0 +1,20 @@
+{
+  "name": "breathequest",
+  "version": "1.0.0",
+  "description": "A privacy-first breath-responsive underwater exploration game",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "check": "node --check server.mjs && node --check public/game.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

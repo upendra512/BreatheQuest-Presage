@@ -1,0 +1,35 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {CameraSession} from '../camera-session.mjs';
+function harness(){
+ let now=100,handlers,opened=0,closed=0;
+ const camera=new CameraSession(async(_key,h)=>{handlers=h;return {version:'fixture',start(){opened++;},async close(){closed++;}};},()=>now);
+ return {camera,advance:n=>now+=n,events:()=>handlers,counts:()=>[opened,closed]};
+}
+test('exclusive consent session excludes other tabs, clears samples on stop',async()=>{
+ const h=harness(),c=h.camera,a=c.issue(),b=c.issue();
+ await c.start(a,'test-key');await assert.rejects(c.start(b,'test-key'),/occupied/);
+ h.events().validation(0);for(let i=0;i<10;i++)h.events().sample(i,i);
+ assert.equal(c.status(a).live,true);assert.equal(c.status(b).samples,0);
+ assert.equal(await c.stop(b),false);assert.equal(c.status(a).live,true);
+ await c.stop(a);assert.equal(c.status(a).live,false);assert.equal(c.status(a).samples,0);assert.deepEqual(h.counts(),[1,1]);
+});
+test('other tab cannot renew owner lease',async()=>{
+ const h=harness(),c=h.camera,a=c.issue(),b=c.issue();
+ await c.start(a,'test-key');h.advance(11000);c.status(b);await c.tick();assert.deepEqual(h.counts(),[1,1]);
+});
+test('consent revoked during initialization prevents native start',async()=>{
+ let resolve,opened=0,closed=0;
+ const c=new CameraSession(()=>new Promise(r=>resolve=r));const a=c.issue();
+ const starting=c.start(a,'test-key');const stopped=c.stop(a);
+ resolve({version:'test',start(){opened++;},async close(){closed++;}});
+ await Promise.all([starting,stopped]);assert.equal(opened,0);assert.equal(closed,1);assert.equal(c.state,'idle');
+});
+test('session expires at two minutes despite owner keepalives',async()=>{
+ const h=harness(),c=h.camera,a=c.issue();await c.start(a,'test-key');
+ h.advance(120000);c.status(a);await c.tick();assert.deepEqual(h.counts(),[1,1]);
+});
+test('SDK error fails closed and late events cannot restore signal',async()=>{
+ const h=harness(),c=h.camera,a=c.issue();await c.start(a,'test-key');h.events().error();await new Promise(r=>setImmediate(r));
+ h.events().validation(0);h.events().sample(1,1);assert.equal(c.status(a).samples,0);assert.deepEqual(h.counts(),[1,1]);
+});
