@@ -3,7 +3,8 @@ import {readFile} from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import {CameraSession} from './camera-session.mjs';
 import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
-const port=Number(process.env.PORT||4173),host='127.0.0.1',origin='http://'+host+':'+port;
+import {parsePort} from './runtime.mjs';
+const port=parsePort(process.env.PORT),host='127.0.0.1',origin='http://'+host+':'+port;
 const camera=new CameraSession(makeSmartSpectraAdapter);
 const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css"};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));}
