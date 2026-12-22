@@ -14,7 +14,10 @@ export const REGIONS=[
  {name:'Opal flower',x:.74,y:.79,c:'#a4bdff',note:'An iridescent bloom at the edge of the abyss.'}]}
 ];
 const clamp=(value,lo,hi)=>Math.max(lo,Math.min(hi,value));
-export function makeDive(region=0){return {region,depth:.5,progress:[0,0,0,0,0],found:new Set(),newFinds:[]};}
+export function makeDive(region=0){
+ if(!Number.isInteger(region)||region<0||region>=REGIONS.length)throw RangeError('Unknown dive region');
+ return {region,depth:.5,progress:Array(REGIONS[region].life.length).fill(0),found:new Set(),newFinds:[]};
+}
 export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=true}){
  if(!Number.isFinite(dt)||!active)return;
  dt=clamp(dt,0,.05);steer=Number.isFinite(steer)?clamp(steer,-1,1):0;tide=Number.isFinite(tide)?clamp(tide,-1,1):0;

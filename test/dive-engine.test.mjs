@@ -23,3 +23,6 @@ test('standby never scans and input stays within playable depth',()=>{
  for(let i=0;i<200;i++)stepDive(d,{dt:.05,steer:900,tide:NaN,live:true});
  assert.equal(d.depth,.87);
 });
+test('dive creation rejects unknown regions',()=>{
+ for(const region of [-1,REGIONS.length,1.5,'0'])assert.throws(()=>makeDive(region),/Unknown dive region/);
+});
