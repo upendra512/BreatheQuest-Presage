@@ -23,6 +23,11 @@ test('unused consent tokens expire even without issuing another token',async()=>
  assert.equal(c.authorized(token),false);
  await assert.rejects(c.start(token,'test-key'),/Invalid session/);
 });
+test('blank API keys fail before camera ownership is acquired',async()=>{
+ const h=harness(),c=h.camera,token=c.issue();
+ await assert.rejects(c.start(token,'   '),/PRESAGE_API_KEY/);
+ assert.equal(c.owner,null);assert.deepEqual(h.counts(),[0,0]);
+});
 test('consent revoked during initialization prevents native start',async()=>{
  let resolve,opened=0,closed=0;
  const c=new CameraSession(()=>new Promise(r=>resolve=r));const a=c.issue();

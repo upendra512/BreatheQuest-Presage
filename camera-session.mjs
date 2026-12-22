@@ -20,7 +20,8 @@ export class CameraSession {
   async start(token,key){
     if(!this.authorized(token))throw Error('Invalid session');
     if(this.owner||this.state==='stopping')throw Error('Camera is occupied. Stop the active tab first.');
-    if(!key)throw Error('Set PRESAGE_API_KEY in your terminal before starting.');
+    if(typeof key!=='string'||!key.trim())throw Error('Set PRESAGE_API_KEY in your terminal before starting.');
+    key=key.trim();
     this.owner=token;this.state='starting';this.hint='Connecting to SmartSpectra';this.signal.reset();
     this.started=this.lastPing=this.clock();const id=++this.generation;const current=()=>id===this.generation;
     this.pending=(async()=>{
