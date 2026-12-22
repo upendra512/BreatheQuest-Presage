@@ -22,7 +22,7 @@ export class CameraSession {
     if(this.owner||this.state==='stopping')throw Error('Camera is occupied. Stop the active tab first.');
     if(typeof key!=='string'||!key.trim())throw Error('Set PRESAGE_API_KEY in your terminal before starting.');
     key=key.trim();
-    this.owner=token;this.state='starting';this.hint='Connecting to SmartSpectra';this.signal.reset();
+    this.owner=token;this.state='starting';this.hint='Connecting to SmartSpectra';this.sdkVersion=null;this.signal.reset();
     this.started=this.lastPing=this.clock();const id=++this.generation;const current=()=>id===this.generation;
     this.pending=(async()=>{
       let adapter;
@@ -36,7 +36,7 @@ export class CameraSession {
         if(!current()){await adapter.close();return;}
         this.adapter=adapter;this.sdkVersion=adapter.version;adapter.start();
       }catch{
-        if(current()){this.hint='Camera unavailable. Verify the key, permissions and camera in your terminal.';this.generation++;this.signal.reset();this.adapter=null;this.owner=null;this.state='idle';if(adapter)await adapter.close().catch(()=>{});throw Error(this.hint);}
+        if(current()){this.hint='Camera unavailable. Verify the key, permissions and camera in your terminal.';this.generation++;this.signal.reset();this.adapter=null;this.sdkVersion=null;this.owner=null;this.state='idle';if(adapter)await adapter.close().catch(()=>{});throw Error(this.hint);}
       }
     })();
     await this.pending;
@@ -52,7 +52,7 @@ export class CameraSession {
     const current=this.adapter;this.adapter=null;
     // Pending native initialization can never start an invalidated session.
     try{if(current)await current.close();await this.pending?.catch(()=>{});}catch{}
-    finally{this.owner=null;this.state='idle';this.signal.reset();}
+    finally{this.owner=null;this.state='idle';this.sdkVersion=null;this.signal.reset();}
     return true;
   }
   status(token){

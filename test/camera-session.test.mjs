@@ -9,10 +9,11 @@ function harness(){
 test('exclusive consent session excludes other tabs, clears samples on stop',async()=>{
  const h=harness(),c=h.camera,a=c.issue(),b=c.issue();
  await c.start(a,'test-key');await assert.rejects(c.start(b,'test-key'),/occupied/);
+ assert.equal(c.sdkVersion,'fixture');
  h.events().validation(0);for(let i=0;i<10;i++)h.events().sample(i,i);
  assert.equal(c.status(a).live,true);assert.equal(c.status(b).samples,0);
  assert.equal(await c.stop(b),false);assert.equal(c.status(a).live,true);
- await c.stop(a);assert.equal(c.status(a).live,false);assert.equal(c.status(a).samples,0);assert.deepEqual(h.counts(),[1,1]);
+ await c.stop(a);assert.equal(c.status(a).live,false);assert.equal(c.status(a).samples,0);assert.equal(c.sdkVersion,null);assert.deepEqual(h.counts(),[1,1]);
 });
 test('other tab cannot renew owner lease',async()=>{
  const h=harness(),c=h.camera,a=c.issue(),b=c.issue();
