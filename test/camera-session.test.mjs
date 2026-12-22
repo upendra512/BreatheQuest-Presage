@@ -18,6 +18,11 @@ test('other tab cannot renew owner lease',async()=>{
  const h=harness(),c=h.camera,a=c.issue(),b=c.issue();
  await c.start(a,'test-key');h.advance(11000);c.status(b);await c.tick();assert.deepEqual(h.counts(),[1,1]);
 });
+test('unused consent tokens expire even without issuing another token',async()=>{
+ const h=harness(),c=h.camera,token=c.issue();h.advance(3600001);
+ assert.equal(c.authorized(token),false);
+ await assert.rejects(c.start(token,'test-key'),/Invalid session/);
+});
 test('consent revoked during initialization prevents native start',async()=>{
  let resolve,opened=0,closed=0;
  const c=new CameraSession(()=>new Promise(r=>resolve=r));const a=c.issue();

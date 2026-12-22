@@ -1,5 +1,6 @@
 import {randomBytes} from 'node:crypto';
 import {TideSignal} from './signal.mjs';
+const TOKEN_TTL_MS=3600000;
 export class CameraSession {
   constructor(makeAdapter, clock=Date.now) {
     this.makeAdapter=makeAdapter;this.clock=clock;this.tokens=new Map();this.signal=new TideSignal(clock);
@@ -7,11 +8,15 @@ export class CameraSession {
   }
   issue() {
     const now=this.clock();
-    for(const [t,time] of this.tokens)if(t!==this.owner&&now-time>3600000)this.tokens.delete(t);
+    for(const [t,time] of this.tokens)if(t!==this.owner&&now-time>TOKEN_TTL_MS)this.tokens.delete(t);
     while(this.tokens.size>=64){const t=[...this.tokens.keys()].find(t=>t!==this.owner);this.tokens.delete(t);}
     const token=randomBytes(24).toString('hex');this.tokens.set(token,now);return token;
   }
-  authorized(token){return this.tokens.has(token);}
+  authorized(token){
+    if(!this.tokens.has(token))return false;
+    if(token!==this.owner&&this.clock()-this.tokens.get(token)>TOKEN_TTL_MS){this.tokens.delete(token);return false;}
+    return true;
+  }
   async start(token,key){
     if(!this.authorized(token))throw Error('Invalid session');
     if(this.owner||this.state==='stopping')throw Error('Camera is occupied. Stop the active tab first.');
