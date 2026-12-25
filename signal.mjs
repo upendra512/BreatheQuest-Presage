@@ -13,8 +13,9 @@ export class TideSignal {
     const lo=ordered[Math.floor((ordered.length-1)*.10)],hi=ordered[Math.ceil((ordered.length-1)*.90)];
     // No arbitrary breath-rate interpretation. Flat or missing signal yields calm/neutral.
     const range=hi-lo;
-    const next=range>1e-7?Math.max(-1,Math.min(1,2*(value-lo)/range-1)):0;
-    this.tide=range>1e-7?.7*this.tide+.3*next:0;return true;
+    const usable=Number.isFinite(range)&&range>1e-7;
+    const next=usable?Math.max(-1,Math.min(1,2*(value-lo)/range-1)):0;
+    this.tide=usable?.7*this.tide+.3*next:0;return true;
   }
   snapshot() {
     const live=this.valid && this.values.length>=8 && this.clock()-this.last<4000;
