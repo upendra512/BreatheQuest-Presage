@@ -10,7 +10,8 @@ const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-eng
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(JSON.stringify(data));}
 const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
-  const url=new URL(req.url,origin);
+  let url;try{url=new URL(req.url,origin);}catch{return json(res,400,{error:'Malformed request URL'});}
+  if(url.origin!==origin)return json(res,403,{error:'Loopback URL required'});
   if(req.method==='GET' && url.pathname==='/api/session') {
     if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!==origin))return json(res,403,{error:'Same-origin session required'});
     return json(res,200,{token:camera.issue(),ready:keyReady(process.env.PRESAGE_API_KEY),state:'idle'});
