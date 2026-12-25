@@ -44,3 +44,5 @@ test('SDK error fails closed and late events cannot restore signal',async()=>{
  const h=harness(),c=h.camera,a=c.issue();await c.start(a,'test-key');h.events().error();await new Promise(r=>setImmediate(r));
  h.events().validation(0);h.events().sample(1,1);assert.equal(c.status(a).samples,0);assert.deepEqual(h.counts(),[1,1]);
 });
+
+test('late owner heartbeat cannot revive an expired camera lease',async()=>{const h=harness(),c=h.camera,a=c.issue();await c.start(a,'test-key');h.advance(10001);assert.equal(c.status(a).state,'idle');await c.stopping;assert.equal(c.owner,null);assert.deepEqual(h.counts(),[1,1]);});

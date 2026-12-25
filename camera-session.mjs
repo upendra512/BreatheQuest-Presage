@@ -57,7 +57,9 @@ export class CameraSession {
   }
   status(token){
     if(this.owner!==token)return {live:false,tide:0,samples:0,quality:'off',state:'idle',hint:this.owner?'Camera occupied in another tab.':this.hint,secondsRemaining:0};
-    this.lastPing=this.clock();
+    const now=this.clock();
+    if(now-this.started>=120000||now-this.lastPing>10000){void this.stop(token,'Camera session expired automatically.');return {live:false,tide:0,samples:0,quality:'off',state:'idle',hint:this.hint,secondsRemaining:0};}
+    this.lastPing=now;
     return {...this.signal.snapshot(),state:this.state,hint:this.hint,sdkVersion:this.sdkVersion,secondsRemaining:Math.max(0,Math.ceil((120000-(this.clock()-this.started))/1000))};
   }
   async tick(){if(this.owner&&this.state!=='stopping'&&(this.clock()-this.lastPing>10000||this.clock()-this.started>=120000))await this.stop(this.owner,'Camera session expired automatically.');}
