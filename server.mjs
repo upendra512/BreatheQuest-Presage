@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import {CameraSession} from './camera-session.mjs';
 import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
-import {parsePort} from './runtime.mjs';
+import {parsePort,keyReady} from './runtime.mjs';
 const port=parsePort(process.env.PORT),host='127.0.0.1',origin='http://'+host+':'+port;
 const camera=new CameraSession(makeSmartSpectraAdapter);
 const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css"};
@@ -12,7 +12,7 @@ const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
   const url=new URL(req.url,origin);
   if(req.method==='GET' && url.pathname==='/api/session') {
-    return json(res,200,{token:camera.issue(),ready:!!process.env.PRESAGE_API_KEY,state:'idle'});
+    return json(res,200,{token:camera.issue(),ready:keyReady(process.env.PRESAGE_API_KEY),state:'idle'});
   }
   if(req.method==='POST'&&url.pathname.startsWith('/api/')){
     if(req.headers.origin!==origin||!camera.authorized(req.headers['x-session-token']))return json(res,403,{error:'Consent session required'});
