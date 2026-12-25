@@ -15,3 +15,5 @@ test('official SDK protobuf decoder is compatible with game adapter (synthetic t
   const sample=extractChest(decodeMetrics(Buffer.from(wire)));
   assert.ok(Math.abs(sample-.9)<1e-5);
 });
+
+test('exact freshness boundary requires a fresh warm-up',()=>{const {s,tick}=create();s.validate(0);for(let i=0;i<8;i++)s.ingest(i,i);tick(4000);assert.equal(s.snapshot().live,false);s.ingest(9,9);assert.equal(s.snapshot().live,false);});

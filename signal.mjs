@@ -5,7 +5,7 @@ export class TideSignal {
   validate(code) { this.valid=code===0; if(!this.valid){this.values=[];this.last=-Infinity;this.tide=0;} }
   ingest(value, timestamp) {
     if(!this.valid || !Number.isFinite(value) || !Number.isFinite(timestamp) || timestamp<=this.timestamp) return false;
-    if(this.clock()-this.last>4000){this.values=[];this.tide=0;}
+    if(this.clock()-this.last>=4000){this.values=[];this.tide=0;}
     this.timestamp=timestamp;this.last=this.clock();this.count++;
     this.values.push(value); if(this.values.length>72)this.values.shift();
     const ordered=[...this.values].sort((a,b)=>a-b);
