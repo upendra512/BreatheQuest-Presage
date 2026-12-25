@@ -7,6 +7,7 @@ test('loopback server requires token, explicit consent and never starts without 
  try{
   await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('startup timeout')),5000);child.stdout.once('data',()=>{clearTimeout(timer);resolve()});child.once('error',reject);});
   const origin='http://127.0.0.1:4187';
+  assert.equal((await fetch(origin+'/api/session',{headers:{origin:'https://example.invalid'}})).status,403);
   const r=await fetch(origin+'/api/session');const session=await r.json();assert.equal(session.ready,false);assert.equal(session.state,'idle');
   const send=(path,h={})=>fetch(origin+'/api/'+path,{method:'POST',headers:{origin,...h}});
   assert.equal((await send('start')).status,403);

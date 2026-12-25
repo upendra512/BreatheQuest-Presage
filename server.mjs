@@ -12,6 +12,7 @@ const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
   const url=new URL(req.url,origin);
   if(req.method==='GET' && url.pathname==='/api/session') {
+    if(req.headers['sec-fetch-site']==='cross-site'||(req.headers.origin&&req.headers.origin!==origin))return json(res,403,{error:'Same-origin session required'});
     return json(res,200,{token:camera.issue(),ready:keyReady(process.env.PRESAGE_API_KEY),state:'idle'});
   }
   if(req.method==='POST'&&url.pathname.startsWith('/api/')){
