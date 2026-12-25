@@ -6,7 +6,7 @@ let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
 let dive=startDive(0);
-let steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused=false,steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('reduced').checked=reduced;$('reduced').onchange=()=>reduced=$('reduced').checked;
 function renderJournal(){
  $('sector').textContent='0'+(dive.region+1)+' / '+REGIONS[dive.region].name.toUpperCase();
@@ -33,10 +33,11 @@ async function stopCamera(){++requestId;live=false;tide=0;samples=0;mode='standb
 $('camera').onclick=async()=>{if(!$('consent').checked){$('hint').textContent='Please read and enable camera consent first.';return;}if(!token){$('hint').textContent='Local server unavailable.';return;}$('camera').disabled=true;mode='connecting';const request=++requestId;updateUI();try{const s=await post('start');if(request!==requestId)return;if(!$('consent').checked||s.state==='idle'){await stopCamera();return;}mode='live';canvas.focus();$('hint').textContent='Camera session started. Breathe normally.';$('sceneMsg').textContent='Waiting for live camera signal…';}catch(e){if(request===requestId){mode='standby';$('hint').textContent=e.message;}}finally{$('camera').disabled=false;updateUI();}};
 $('stop').onclick=async()=>{if(await stopCamera())$('hint').textContent='Camera stopped. Signal buffer cleared.';$('consent').checked=false;};
 $('practice').onclick=async()=>{if(['live','connecting'].includes(mode))await stopCamera();mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Practice mode uses manual steering only. No camera or synthetic biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
+$('pause').onclick=()=>{paused=!paused;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused. Stop camera separately if desired.':'Exploration resumed.';};
 $('restart').onclick=()=>{dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
 $('consent').onchange=()=>{if(!$('consent').checked&&['live','connecting'].includes(mode))void stopCamera();};
 addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)&&!['INPUT','SUMMARY'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key);}});addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();steer=0;});
-for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=()=>steer=0;b.onclick=e=>{if(e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065));};}
+for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065));};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&['live','connecting'].includes(mode))void stopCamera();});
 addEventListener('pagehide',()=>{if(token&&['live','connecting'].includes(mode))fetch('/api/stop',{method:'POST',headers:{'x-session-token':token},keepalive:true}).catch(()=>{});});
 setInterval(async()=>{if(!['live','connecting'].includes(mode)||polling)return;polling=true;const request=requestId;try{const s=await post('status');if(request!==requestId||!['live','connecting'].includes(mode))return;if(s.state==='idle'){if(mode==='connecting')return;mode='standby';live=false;tide=0;samples=0;$('consent').checked=false;$('hint').textContent=s.hint;$('lease').textContent='Session ended';}else{live=!!s.live;tide=live?s.tide:0;samples=s.samples;$('hint').textContent=s.hint;$('lease').textContent=s.secondsRemaining+'s remaining · SDK '+(s.sdkVersion||'starting');if(Date.now()-lastDiscovery>3500)$('sceneMsg').textContent=live?'Your live signal animates the ocean current.':'Live signal not ready. Manual steering remains available.';}}catch{live=false;tide=0;$('hint').textContent='Connection lost. Camera lease will expire.';}finally{polling=false;updateUI();}},450);
@@ -63,7 +64,7 @@ function creature(i,x,y,c,t,lit){
 function sonarText(dive){const targets=REGIONS[dive.region].life.filter((_,i)=>!dive.found.has(i));if(!targets.length)return 'All lifeforms discovered in this reef.';const target=targets.reduce((a,b)=>Math.abs(a.y-dive.depth)<=Math.abs(b.y-dive.depth)?a:b);const delta=target.y-dive.depth;return Math.abs(delta)<.048?'Sonar: lifeform nearby. Hold position to scan.':'Sonar: swim '+(delta<0?'up':'down')+' toward the next lifeform.';}
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
- const active=['practice','live'].includes(mode),life=REGIONS[dive.region].life;
+ const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  const m=(keys.has('ArrowUp')?-1:0)+(keys.has('ArrowDown')?1:0)+steer;
  stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked});
  const subY=dive.depth,discovered=dive.found,scanProgress=dive.progress;
