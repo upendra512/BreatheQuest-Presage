@@ -37,9 +37,13 @@ Only a consenting adult user should test this project. The user must opt in befo
 ## Verified so far
 - Native SmartSpectra SDK 3.5.0 installs and loads.
 - Official SDK protobuf wire-format decoder verified against an explicitly synthetic unit test packet. It is **not live camera evidence**.
-- 16 Node tests pass: consent/token, no-key fail closed, signal quality/reset, timestamps, SDK protobuf adapter, exclusive owner, lease expiry, cancellation during startup, SDK error cleanup, manual traversal, validated current and bounds.
+- Node regression tests cover: consent/token, no-key fail closed, signal quality/reset, timestamps, SDK protobuf adapter, exclusive owner, lease expiry, cancellation during startup, SDK error cleanup, manual traversal, validated current and bounds.
 - Desktop and mobile practice-mode interaction tested in real Chromium; see TEST_RESULTS.md. No camera or API key in the build environment; actual camera startup and real signal are still unverified.
 - Practice screenshot marked CAMERA OFF / PRACTICE.
+
+## Expedition improvements
+
+The field journal saves only discovered lifeform identifiers in local browser storage, never camera frames, signals or keys. Reset it from the journal panel. Sonar provides text direction to the closest undiscovered lifeform; progress displays the full expedition. Pause stops movement and scanning, not the camera: use Stop camera to end the measurement session. Manual navigation never depends on biometric input.
 
 ## Submission
 Deadline: 28 Dec 2026 13:29 IST. The separate public repository contains source/setup but no API keys, node_modules, or personal data. Publish one DEV post using #presagechallenge and the official template; select Best Game or Interactive Experience and only select Accessibility/Wellbeing if the final implementation warrants that category. One prize maximum. Include genuine live demo and consent/data handling section. No paid hosting needed. Disclose AI-assisted development and verify consent and public demo contents.
