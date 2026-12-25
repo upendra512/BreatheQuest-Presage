@@ -29,7 +29,7 @@ export class CameraSession {
       try{
         adapter=await this.makeAdapter(key,{
           status:status=>{if(current()&&status===3){this.state='measuring';this.hint='Breathe normally.';}else if(current()&&status===5)void this.stop(token,'Camera processing failed.');},
-          validation:(code,description)=>{if(current()){this.signal.validate(code);this.hint=code===0?'Signal validated; breathe normally.':String(description||'Adjust framing and lighting.').slice(0,150).replaceAll(key,'[redacted]');}},
+          validation:(code,description)=>{if(current()){this.signal.validate(code);this.hint=code===0?'Signal validated; breathe normally.':'Signal not validated. Adjust framing and lighting.';}},
           sample:(value,ts)=>{if(current())this.signal.ingest(value,ts);},
           error:()=>{if(current())void this.stop(token,'SmartSpectra session closed after an error.');}
         });
