@@ -46,3 +46,4 @@ test('SDK error fails closed and late events cannot restore signal',async()=>{
 });
 
 test('late owner heartbeat cannot revive an expired camera lease',async()=>{const h=harness(),c=h.camera,a=c.issue();await c.start(a,'test-key');h.advance(10001);assert.equal(c.status(a).state,'idle');await c.stopping;assert.equal(c.owner,null);assert.deepEqual(h.counts(),[1,1]);});
+test('failed adapter close still clears ownership and signal',async()=>{const c=new CameraSession(async()=>({start(){},async close(){throw Error('native close failed')}}));const a=c.issue();await c.start(a,'test-key');assert.equal(await c.stop(a),true);assert.equal(c.owner,null);assert.equal(c.status(a).live,false);});

@@ -51,7 +51,7 @@ export class CameraSession {
     ++this.generation;this.state='stopping';this.signal.reset();this.hint=reason;
     const current=this.adapter;this.adapter=null;
     // Pending native initialization can never start an invalidated session.
-    try{if(current)await current.close();await this.pending?.catch(()=>{});}catch{}
+    try{if(current)await Promise.resolve().then(()=>current.close()).catch(()=>{});await this.pending?.catch(()=>{});}catch{}
     finally{this.owner=null;this.state='idle';this.sdkVersion=null;this.signal.reset();}
     return true;
   }
