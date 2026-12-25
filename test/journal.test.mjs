@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife} from '../public/journal.js';
+test('journal saves only valid discovery identifiers, not signal data',()=>{let stored;const storage={setItem(_,v){stored=v},getItem(){return stored},removeItem(){stored=null}};assert.equal(totalLife,10);assert.equal(saveJournal(storage,new Set(['0:0','1:4','9:0','0:99',123,'0:1:2'])),true);assert.deepEqual([...loadJournal(storage)],['0:0','1:4']);assert.deepEqual([...foundInRegion(loadJournal(storage),1)],[4]);clearJournal(storage);assert.equal(loadJournal(storage).size,0);});
+test('malformed or unavailable local storage does not prevent play',()=>{assert.equal(loadJournal({getItem(){return '{'}}).size,0);const disabled={getItem(){throw Error('disabled')},setItem(){throw Error('disabled')},removeItem(){throw Error('disabled')}};assert.equal(loadJournal(disabled).size,0);assert.equal(saveJournal(disabled,new Set()),false);assert.equal(clearJournal(disabled),false);});
