@@ -12,3 +12,5 @@ button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid 
 @media(max-width:480px){.journal-panel #journal{grid-template-columns:1fr}}
 
 #expeditionProgress{width:100%;height:10px;accent-color:var(--a)}#expeditionStatus{margin:6px 0 10px}
+
+#sonar{color:#c9f7e8;background:#09232d;border:1px solid #346473;padding:8px 10px;border-radius:9px;min-height:38px}

@@ -60,12 +60,14 @@ function creature(i,x,y,c,t,lit){
  }
  ctx.restore();
 }
+function sonarText(dive){const targets=REGIONS[dive.region].life.filter((_,i)=>!dive.found.has(i));if(!targets.length)return 'All lifeforms discovered in this reef.';const target=targets.reduce((a,b)=>Math.abs(a.y-dive.depth)<=Math.abs(b.y-dive.depth)?a:b);const delta=target.y-dive.depth;return Math.abs(delta)<.048?'Sonar: lifeform nearby. Hold position to scan.':'Sonar: swim '+(delta<0?'up':'down')+' toward the next lifeform.';}
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  const active=['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  const m=(keys.has('ArrowUp')?-1:0)+(keys.has('ArrowDown')?1:0)+steer;
  stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked});
  const subY=dive.depth,discovered=dive.found,scanProgress=dive.progress;
+ const sonar=active?sonarText(dive):'Sonar inactive.';if($('sonar').textContent!==sonar)$('sonar').textContent=sonar;
  if(dive.newFinds.length){for(const i of dive.newFinds){journal.add(dive.region+':'+i);lastDiscovery=Date.now();$('sceneMsg').textContent='Discovered: '+life[i].name+(discovered.size===5?' — '+REGIONS[dive.region].name+' complete!':'');}dive.newFinds=[];saveJournal(storage,journal);renderJournal();}
  const t=reduced?0:now/1000;
  const g=ctx.createLinearGradient(0,0,0,h);const palette=REGIONS[dive.region].palette;g.addColorStop(0,palette[0]);g.addColorStop(.35,palette[1]);g.addColorStop(1,palette[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
