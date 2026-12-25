@@ -36,7 +36,7 @@ export class CameraSession {
         if(!current()){await adapter.close();return;}
         this.adapter=adapter;this.sdkVersion=adapter.version;adapter.start();
       }catch{
-        if(current()){this.hint='Camera unavailable. Verify the key, permissions and camera in your terminal.';this.generation++;this.signal.reset();this.adapter=null;this.sdkVersion=null;this.owner=null;this.state='idle';if(adapter)await adapter.close().catch(()=>{});throw Error(this.hint);}
+        if(current()){this.hint='Camera unavailable. Verify the key, permissions and camera in your terminal.';this.generation++;this.signal.reset();this.adapter=null;this.sdkVersion=null;this.state='stopping';try{if(adapter)await Promise.resolve().then(()=>adapter.close()).catch(()=>{});}finally{this.owner=null;this.state='idle';}throw Error(this.hint);}
       }
     })();
     await this.pending;
