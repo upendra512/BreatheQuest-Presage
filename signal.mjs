@@ -22,5 +22,6 @@ export class TideSignal {
   }
 }
 export function extractChest(metrics) {
-  return metrics?.breathing?.upperTrace?.at(-1)?.value;
+  const trace=metrics?.breathing?.upperTrace;
+  return Array.isArray(trace)?trace.at(-1)?.value:undefined;
 }

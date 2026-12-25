@@ -18,3 +18,4 @@ test('official SDK protobuf decoder is compatible with game adapter (synthetic t
 
 test('exact freshness boundary requires a fresh warm-up',()=>{const {s,tick}=create();s.validate(0);for(let i=0;i<8;i++)s.ingest(i,i);tick(4000);assert.equal(s.snapshot().live,false);s.ingest(9,9);assert.equal(s.snapshot().live,false);});
 test('flat windows immediately return to neutral',()=>{const {s}=create();s.validate(0);for(let i=0;i<20;i++)s.ingest(i,i);assert.notEqual(s.snapshot().tide,0);for(let i=20;i<100;i++)s.ingest(5,i);assert.equal(s.snapshot().tide,0);});
+test('malformed native measurement shapes fail safely',()=>{for(const upperTrace of [null,{},42,'bad',[]])assert.equal(extractChest({breathing:{upperTrace}}),undefined);});
