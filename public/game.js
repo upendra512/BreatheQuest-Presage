@@ -12,6 +12,8 @@ function renderJournal(){
  $('sector').textContent='0'+(dive.region+1)+' / '+REGIONS[dive.region].name.toUpperCase();
  $('discoveries').textContent=dive.found.size+' / 5 discoveries';
  $('total').textContent=journal.size+' / '+totalLife;
+ $('expeditionProgress').max=totalLife;$('expeditionProgress').value=journal.size;
+ $('expeditionStatus').textContent=journal.size===totalLife?'Expedition complete! Every lifeform is in your field journal.':(totalLife-journal.size)+' lifeforms left to discover across both reefs.';
  $('journal').replaceChildren(...REGIONS[dive.region].life.map((p,i)=>{
    const li=document.createElement('li'),found=journal.has(dive.region+':'+i);
    li.textContent=found?p.name+' — '+p.note:'Undiscovered lifeform '+(i+1);li.className=found?'found':'unknown';return li;
