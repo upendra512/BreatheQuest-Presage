@@ -47,7 +47,18 @@ try:
         assert count()==5 and page.locator("#total").inner_text()=="10 / 10"
         assert page.locator("#source").inner_text()=="CAMERA OFF · PRACTICE"
         page.locator("#reduced").check()
-        page.screenshot(path=str(root/"practice-proof.png"),full_page=True)
+        # Verify reload restores gameplay-only journal and pause stops scanning/movement.
+        page.reload()
+        wait(lambda:page.locator("#total").inner_text()=="10 / 10")
+        page.get_by_role("button",name="Play without camera").click()
+        page.locator("#pause").click()
+        before=depth();page.keyboard.down("ArrowUp");page.wait_for_timeout(200);page.keyboard.up("ArrowUp")
+        assert abs(depth()-before)<.01,"paused navigation moved"
+        page.locator("#pause").click()
+        page.locator("#clearJournal").click()
+        assert page.locator("#total").inner_text()=="0 / 10"
+        page.reload()
+        assert page.locator("#total").inner_text()=="0 / 10"
         assert not errors,errors
         page.set_viewport_size({"width":390,"height":844});page.wait_for_timeout(250)
         assert page.evaluate("() => document.documentElement.scrollWidth<=window.innerWidth"),"mobile overflow"
