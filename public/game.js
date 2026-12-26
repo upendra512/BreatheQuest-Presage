@@ -1,46 +1,72 @@
 import {REGIONS,makeDive,stepDive} from '/dive-engine.js';
-import {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife} from '/journal.js';
+import {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife,regionComplete,unlockedRegion,nextRegion} from '/journal.js';
+import {ecosystemState,signalState} from '/ecosystem.js';
+import {paintScenery} from '/scenery.js';
 const $=id=>document.getElementById(id),canvas=$('ocean'),ctx=canvas.getContext('2d');
 let token='',mode='standby',tide=0,live=false,samples=0,last=performance.now(),polling=false,requestId=0;
+let quality='off',cameraState='idle',keyReady=false,highContrast=false;
 let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
 let dive=startDive(0);
 let paused=false,steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('reduced').checked=reduced;$('reduced').onchange=()=>reduced=$('reduced').checked;
+$('contrast').onchange=()=>{highContrast=$('contrast').checked;document.body.classList.toggle('high-contrast',highContrast);};
+function visit(region){
+ if(!unlockedRegion(journal,region))return;
+ dive=startDive(region);$('sceneMsg').textContent='Welcome to '+REGIONS[region].name+'.';renderJournal();canvas.focus();
+}
+function renderMap(){
+ const count=REGIONS.filter((_,i)=>regionComplete(journal,i)).length;
+ $('worldCount').textContent=count+' / '+REGIONS.length+' surveyed';
+ for(const [i,r] of REGIONS.entries()){
+   const b=document.createElement('button'),n=foundInRegion(journal,i).size;
+   b.className='world-tile'+(dive.region===i?' selected':'');b.disabled=!unlockedRegion(journal,i);
+   b.setAttribute('aria-label',r.name+', '+n+' of '+r.life.length+' discoveries'+(b.disabled?', locked':''));
+   b.setAttribute('aria-current',dive.region===i?'location':'false');
+   const top=document.createElement('span'),bottom=document.createElement('span');
+   top.textContent=(i+1).toString().padStart(2,'0')+' · '+r.name;
+   bottom.textContent=b.disabled?'Locked':n===r.life.length?'Survey complete':n+' / '+r.life.length+' discovered';
+   b.append(top,bottom);b.onclick=()=>visit(i);$('worldMap').append(b);
+ }
+}
 function renderJournal(){
+ $('worldMap').replaceChildren();renderMap();
+ $('worldSubtitle').textContent=REGIONS[dive.region].subtitle;
+ $('missionText').textContent=REGIONS[dive.region].mission;
+
  $('sector').textContent='0'+(dive.region+1)+' / '+REGIONS[dive.region].name.toUpperCase();
- $('discoveries').textContent=dive.found.size+' / 5 discoveries';
+ $('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';
  $('total').textContent=journal.size+' / '+totalLife;
  $('expeditionProgress').max=totalLife;$('expeditionProgress').value=journal.size;
- $('expeditionStatus').textContent=journal.size===totalLife?'Expedition complete! Every lifeform is in your field journal.':(totalLife-journal.size)+' lifeforms left to discover across both reefs.';
+ $('expeditionStatus').textContent=journal.size===totalLife?'Expedition complete! Every lifeform is in your field journal.':(totalLife-journal.size)+' lifeforms left to discover across five worlds.';
  $('journal').replaceChildren(...REGIONS[dive.region].life.map((p,i)=>{
    const li=document.createElement('li'),found=journal.has(dive.region+':'+i);
    li.textContent=found?p.name+' — '+p.note:'Undiscovered lifeform '+(i+1);li.className=found?'found':'unknown';return li;
  }));
- $('next').disabled=dive.found.size!==5;
- $('next').textContent=dive.region===0?'Explore Midnight Garden':'Return to Lumen Reef';
+ $('next').disabled=!regionComplete(journal,dive.region);
+ $('next').textContent=dive.region===REGIONS.length-1?'Return to Lumen Reef':'Explore '+REGIONS[dive.region+1].name;
 }
-$('next').onclick=()=>{dive=startDive(1-dive.region);$('sceneMsg').textContent='Welcome to '+REGIONS[dive.region].name+'.';renderJournal();canvas.focus();};
+$('next').onclick=()=>visit(nextRegion(journal,dive.region));
 $('clearJournal').onclick=()=>{journal.clear();clearJournal(storage);dive=startDive(0);renderJournal();$('sceneMsg').textContent='Discovery journal reset.';};
 const specks=Array.from({length:145},(_,i)=>({x:((i*73+13)%173)/173,y:((i*59+21)%163)/163,r:1+(i%5)*.25}));
 function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);}resize();addEventListener('resize',resize);
-function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('mode').textContent=mode.toUpperCase();$('quality').textContent=mode==='live'?(live?'VALIDATED':'WAITING'):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / 5 discoveries';}
+function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
 async function post(path){const r=await fetch('/api/'+path,{method:'POST',signal:path==='status'?AbortSignal.timeout(3000):undefined,headers:{'x-session-token':token,...(path==='start'&&$('consent').checked?{'x-camera-consent':'yes'}:{})}});const v=await r.json();if(!r.ok)throw Error(v.error);return v;}
-async function session(){const r=await fetch('/api/session',{signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Unable to issue consent session');const s=await r.json();if(typeof s.token!=='string')throw Error('Invalid consent session');token=s.token;if(!s.ready)$('hint').textContent='Practice is ready. To use live mode, set PRESAGE_API_KEY in the terminal.';}
+async function session(){const r=await fetch('/api/session',{signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Unable to issue consent session');const s=await r.json();if(typeof s.token!=='string')throw Error('Invalid consent session');token=s.token;keyReady=Boolean(s.ready);$('keyStatus').textContent=keyReady?'Developer key configured · camera off':'Practice ready · live key not configured';if(!s.ready)$('hint').textContent='Practice is ready. To use live mode, set PRESAGE_API_KEY in the terminal.';}
 session().catch(()=>{$('hint').textContent='Server unavailable. Restart the local app.'});
-async function stopCamera(){++requestId;live=false;tide=0;samples=0;mode='standby';$('lease').textContent='No active session';updateUI();if(token){try{await post('stop');return true;}catch{$('hint').textContent='Stop request could not be confirmed. Camera lease will expire.';return false;}}return true;}
-$('camera').onclick=async()=>{if(!$('consent').checked){$('hint').textContent='Please read and enable camera consent first.';return;}if(!token){$('hint').textContent='Local server unavailable.';return;}$('camera').disabled=true;mode='connecting';const request=++requestId;updateUI();try{const s=await post('start');if(request!==requestId)return;if(!$('consent').checked||s.state==='idle'){await stopCamera();return;}mode='live';canvas.focus();$('hint').textContent='Camera session started. Breathe normally.';$('sceneMsg').textContent='Waiting for live camera signal…';}catch(e){if(request===requestId){mode='standby';$('hint').textContent=e.message;}}finally{$('camera').disabled=false;updateUI();}};
+async function stopCamera(){++requestId;live=false;tide=0;samples=0;mode='standby';quality='off';cameraState='idle';$('lease').textContent='No active session';updateUI();if(token){try{await post('stop');return true;}catch{$('hint').textContent='Stop request could not be confirmed. Camera lease will expire.';return false;}}return true;}
+$('camera').onclick=async()=>{if(!$('consent').checked){$('hint').textContent='Please read and enable camera consent first.';return;}if(!token){$('hint').textContent='Local server unavailable.';return;}$('camera').disabled=true;mode='connecting';cameraState='starting';quality='warming';const request=++requestId;updateUI();try{const s=await post('start');if(request!==requestId)return;if(!$('consent').checked||s.state==='idle'){await stopCamera();return;}mode='live';cameraState=s.state;canvas.focus();$('hint').textContent='Camera session started. Breathe normally.';$('sceneMsg').textContent='Waiting for live camera signal…';}catch(e){if(request===requestId){mode='standby';$('hint').textContent=e.message;}}finally{$('camera').disabled=false;updateUI();}};
 $('stop').onclick=async()=>{if(await stopCamera())$('hint').textContent='Camera stopped. Signal buffer cleared.';$('consent').checked=false;};
 $('practice').onclick=async()=>{if(['live','connecting'].includes(mode))await stopCamera();mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Practice mode uses manual steering only. No camera or synthetic biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
 $('pause').onclick=()=>{paused=!paused;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused. Stop camera separately if desired.':'Exploration resumed.';};
 $('restart').onclick=()=>{dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
 $('consent').onchange=()=>{if(!$('consent').checked&&['live','connecting'].includes(mode))void stopCamera();};
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown'].includes(e.key)&&!['INPUT','SUMMARY'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key);}});addEventListener('keyup',e=>keys.delete(e.key));addEventListener('blur',()=>{keys.clear();steer=0;});
-for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065));};}
+addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
+for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065*Number($('speed').value)));};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;if(['live','connecting'].includes(mode))void stopCamera();}});
 addEventListener('pagehide',()=>{if(token&&['live','connecting'].includes(mode))fetch('/api/stop',{method:'POST',headers:{'x-session-token':token},keepalive:true}).catch(()=>{});});
-setInterval(async()=>{if(!['live','connecting'].includes(mode)||polling)return;polling=true;const request=requestId;try{const s=await post('status');if(request!==requestId||!['live','connecting'].includes(mode))return;if(s.state==='idle'){if(mode==='connecting')return;mode='standby';live=false;tide=0;samples=0;$('consent').checked=false;$('hint').textContent=s.hint;$('lease').textContent='Session ended';}else{live=!!s.live;tide=live?s.tide:0;samples=s.samples;$('hint').textContent=s.hint;$('lease').textContent=s.secondsRemaining+'s remaining · SDK '+(s.sdkVersion||'starting');if(Date.now()-lastDiscovery>3500)$('sceneMsg').textContent=live?'Your live signal animates the ocean current.':'Live signal not ready. Manual steering remains available.';}}catch{live=false;tide=0;samples=0;$('hint').textContent='Connection lost. Camera lease will expire.';}finally{polling=false;updateUI();}},450);
+setInterval(async()=>{if(!['live','connecting'].includes(mode)||polling)return;polling=true;const request=requestId;try{const s=await post('status');if(request!==requestId||!['live','connecting'].includes(mode))return;if(s.state==='idle'){if(mode==='connecting')return;mode='standby';live=false;tide=0;samples=0;quality='off';cameraState='idle';$('consent').checked=false;$('hint').textContent=s.hint;$('lease').textContent='Session ended';}else{cameraState=s.state;quality=s.quality;live=!!s.live;tide=live&&Number.isFinite(s.tide)?s.tide:0;samples=s.samples;$('hint').textContent=s.hint;$('lease').textContent=s.secondsRemaining+'s remaining · SDK '+(s.sdkVersion||'starting');if(Date.now()-lastDiscovery>3500)$('sceneMsg').textContent=live?'Your live signal animates the ocean current.':'Live signal not ready. Manual steering remains available.';}}catch{live=false;tide=0;samples=0;quality='off';cameraState='idle';$('hint').textContent='Connection lost. Camera lease will expire.';}finally{polling=false;updateUI();}},450);
 function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
 function line(points,color,width){ctx.beginPath();for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
 function reef(x,y,h,col){ctx.save();ctx.translate(x,y);for(let j=0;j<7;j++){let a=(j-3)*.42;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a)*h*.5,-h*.45,Math.sin(a)*h,-h*(.6+Math.cos(a)*.4));ctx.strokeStyle=col;ctx.lineWidth=3+(j%2)*2;ctx.stroke();circle(Math.sin(a)*h,-h*(.6+Math.cos(a)*.4),3,col);}ctx.restore();}
@@ -65,24 +91,29 @@ function sonarText(dive){const targets=REGIONS[dive.region].life.filter((_,i)=>!
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
- const m=(keys.has('ArrowUp')?-1:0)+(keys.has('ArrowDown')?1:0)+steer;
- stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked});
+ const m=(keys.has('arrowup')||keys.has('w')?-1:0)+(keys.has('arrowdown')||keys.has('s')?1:0)+steer;
+ stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked,speed:Number($('speed').value),strength:Number($('strength').value)});
  const subY=dive.depth,discovered=dive.found,scanProgress=dive.progress;
  const sonar=active?sonarText(dive):'Sonar inactive.';if($('sonar').textContent!==sonar)$('sonar').textContent=sonar;
- if(dive.newFinds.length){for(const i of dive.newFinds){journal.add(dive.region+':'+i);lastDiscovery=Date.now();$('sceneMsg').textContent='Discovered: '+life[i].name+(discovered.size===5?' — '+REGIONS[dive.region].name+' complete!':'');}dive.newFinds=[];saveJournal(storage,journal);renderJournal();}
+ if(dive.newFinds.length){for(const i of dive.newFinds){journal.add(dive.region+':'+i);lastDiscovery=Date.now();$('sceneMsg').textContent='Discovered: '+life[i].name+(discovered.size===life.length?' — '+REGIONS[dive.region].name+' complete!':'');}dive.newFinds=[];saveJournal(storage,journal);renderJournal();}
  const t=reduced?0:now/1000;
+ const effects=ecosystemState({live:live&&mode==='live',tide,reduced,strength:Number($('strength').value)});
+ const effectText=effects.source==='live'?(Math.abs(effects.flow)<.02?'Neutral':effects.flow>0?'Downward current':'Upward current'):'Neutral';
+ const uiEffects={flowEffect:effectText,lightEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live modulation':'Ambient',creatureEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live sway':'Ambient'};
+ for(const [id,value] of Object.entries(uiEffects))if($(id).textContent!==value)$(id).textContent=value;
  const g=ctx.createLinearGradient(0,0,0,h);const palette=REGIONS[dive.region].palette;g.addColorStop(0,palette[0]);g.addColorStop(.35,palette[1]);g.addColorStop(1,palette[2]);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
- for(let i=0;i<5;i++){ctx.fillStyle='rgba(142,245,226,.035)';ctx.beginPath();ctx.moveTo(w*(.08+i*.19),0);ctx.lineTo(w*(.14+i*.19),0);ctx.lineTo(w*(.55+i*.17),h*.78);ctx.lineTo(w*(.25+i*.17),h*.78);ctx.fill();}
- for(const p of specks){circle(((p.x*w+t*2)%w),p.y*h,p.r,'rgba(144,238,215,'+(.12+p.r*.05)+')');}
- for(let i=0;i<6;i++){let pts=[];for(let x=0;x<w;x+=12)pts.push([x,h*(.26+i*.10)+Math.sin(x*.009+t*.6+i)*10+(live&&!reduced?tide*23:0)]);line(pts,'rgba(124,240,216,'+(live?.13:.045)+')',1.3);}
+ paintScenery(ctx,w,h,REGIONS[dive.region],effects,t,highContrast);
+ for(let i=0;i<5;i++){ctx.fillStyle='rgba(142,245,226,'+(.035*effects.illumination)+')';ctx.beginPath();ctx.moveTo(w*(.08+i*.19),0);ctx.lineTo(w*(.14+i*.19),0);ctx.lineTo(w*(.55+i*.17),h*.78);ctx.lineTo(w*(.25+i*.17),h*.78);ctx.fill();}
+ for(const p of specks){circle((((p.x*w+t*2+effects.particleDrift)%w+w)%w),p.y*h,p.r,'rgba(144,238,215,'+(.12+p.r*.05)+')');}
+ for(let i=0;i<6;i++){let pts=[];for(let x=0;x<w;x+=12)pts.push([x,h*(.26+i*.10)+Math.sin(x*.009+t*.6+i)*10+effects.current]);line(pts,'rgba(124,240,216,'+(live?.13:.045)+')',1.3);}
  ctx.fillStyle='#09253a';ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w+30;x+=30)ctx.lineTo(x,h*.9+Math.sin(x*.015)*18+Math.cos(x*.007)*24);ctx.lineTo(w,h);ctx.fill();
  for(let i=0;i<17;i++)reef(w*(i/16),h*.96,25+(i*37)%92,['#23636b','#2e6573','#48747e','#354c70'][i%4]);
  for(let i=0;i<life.length;i++){
   const p=life[i],x=Math.max(90,w*p.x),y=h*p.y,near=Math.abs(subY-p.y)<.048&&active;
   if(near){line([[w*.42,h*subY],[x,y]],'rgba(137,255,228,.4)',1.4);}
-  const lit=discovered.has(i)||near;creature(i,x,y,p.c,t,lit);
+  const lit=discovered.has(i)||near;creature(i,x+effects.creatureSway,y,p.c,t,lit);
   if(!discovered.has(i)){ctx.beginPath();ctx.arc(x,y+Math.sin(t+i)*5,30,-Math.PI/2,-Math.PI/2+Math.PI*2*(near?scanProgress[i]:1));ctx.strokeStyle=near?p.c:'#517b8a';ctx.lineWidth=near?2:1;ctx.setLineDash(near?[]:[3,5]);ctx.stroke();ctx.setLineDash([]);}
-  ctx.fillStyle=lit?p.c:'#94bcc7';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText(discovered.has(i)?p.name:near?'Scanning…':'?',x-34,y+4);
+  ctx.fillStyle=highContrast?'#ffffff':lit?p.c:'#94bcc7';ctx.font='11px system-ui';ctx.textAlign='right';ctx.fillText(discovered.has(i)?p.name:near?'Scanning…':'?',x-34,y+4);
  }
  const sx=w*.42,sy=h*subY;ctx.save();ctx.translate(sx,sy);ctx.fillStyle='#d5fff4';ctx.shadowColor='#73efd8';ctx.shadowBlur=22;ctx.beginPath();ctx.ellipse(0,0,25,13,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#186778';ctx.beginPath();ctx.ellipse(5,-2,13,9,0,0,Math.PI*2);ctx.fill();circle(9,-4,4,'#bdfaf0');ctx.fillStyle='#7ee3db';ctx.beginPath();ctx.moveTo(-21,-4);ctx.lineTo(-40,-13);ctx.lineTo(-40,13);ctx.lineTo(-21,4);ctx.fill();ctx.restore();
  if(active){ctx.textAlign='center';ctx.fillStyle='rgba(211,255,240,.7)';ctx.font='11px system-ui';ctx.fillText(live?'LIVE TIDE':'MANUAL',sx,sy+34);}

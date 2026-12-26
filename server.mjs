@@ -6,7 +6,7 @@ import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
 import {parsePort,keyReady} from './runtime.mjs';
 const port=parsePort(process.env.PORT),host='127.0.0.1',origin='http://'+host+':'+port;
 const camera=new CameraSession(makeSmartSpectraAdapter);
-const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js"};
+const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js","/ecosystem.js":"ecosystem.js","/scenery.js":"scenery.js"};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(JSON.stringify(data));}
 const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}

@@ -16,3 +16,25 @@ button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid 
 #sonar{color:#c9f7e8;background:#09232d;border:1px solid #346473;padding:8px 10px;border-radius:9px;min-height:38px}
 
 .arrows button{touch-action:none;min-height:44px}#pause{margin-top:8px}.journal-panel #clearJournal{width:auto;margin-left:8px}
+
+/* Expedition 2.0: compact atlas and high-contrast controls. */
+.expedition{margin-bottom:20px;padding:15px 18px 17px;border:1px solid #255261;border-radius:20px;background:linear-gradient(115deg,#102c36,#0a1c29)}
+.expedition-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.expedition-head h2{font-size:19px;margin:0 0 3px}.expedition-head p{margin:0;font-size:12px}
+.world-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.world-tile{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:66px;text-align:left;margin:0;padding:10px;gap:5px;background:#0a1c2a;border-color:#284b5e}
+.world-tile span:first-child{font-weight:750;font-size:12px}.world-tile span:last-child{color:#a2bbc8;font-size:11px;font-weight:500}
+.world-tile.selected{background:#163a43;border-color:#76e2cf;box-shadow:inset 0 -2px #7de8d2}
+.world-tile:disabled{opacity:.55}
+.mission{position:absolute;top:73px;left:23px;right:23px;pointer-events:none;max-width:350px;text-shadow:0 2px 5px #00151e}
+.mission span{font-size:21px;font-weight:650;letter-spacing:-.5px;color:#e1fbf9}.mission p{font-size:12px;color:#c3e1eb;margin-top:4px}
+.setup-guide{border:1px solid #2a5362;border-radius:12px;padding:10px;margin-bottom:10px;background:#0b2430}
+.setup-guide strong{font-size:12px;color:#a8f2d8}.setup-guide p{font-size:11px;margin:6px 0 0}
+.effects{border-top:1px solid #2a5362;margin-top:13px;padding-top:12px}.effects>div{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin:6px 0;color:#bfd5db}.effects p{font-size:11px;margin-bottom:0}
+.setting{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#d3e8e8;font-size:12px;margin:10px 0}
+.setting select{font:inherit;color:var(--white);background:#0a1e2a;border:1px solid #3c6b76;border-radius:8px;padding:8px;max-width:55%}
+.high-contrast{--muted:#d6f4ff;--a:#d9fff3;--line:#6f9da9;--white:#ffffff}
+.high-contrast button,.high-contrast .scenefoot,.high-contrast .status,.high-contrast .world-tile{border-color:#e5fffd;color:white}
+.high-contrast .primary{color:#05201e}.high-contrast .world-tile.selected{border:2px solid white}
+@media(max-width:900px){.world-map{grid-template-columns:repeat(3,minmax(0,1fr))}.mission{left:12px;right:12px}}
+@media(max-width:520px){.world-map{grid-template-columns:repeat(2,minmax(0,1fr))}.expedition{padding:12px}.expedition-head h2{font-size:16px}.world-tile span:first-child{font-size:11px}.mission span{font-size:17px}.mission p{font-size:11px}.mission{max-width:240px}.brand p{letter-spacing:.7px}.status{font-size:9px;padding:8px}.shell{padding:12px}}
