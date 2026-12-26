@@ -14,3 +14,12 @@ export function saveJournal(storage,journal){
 }
 export function clearJournal(storage){try{storage.removeItem(KEY);return true;}catch{return false;}}
 export function foundInRegion(journal,region){return new Set(REGIONS[region].life.map((_,i)=>i).filter(i=>journal.has(region+':'+i)));}
+
+export function regionComplete(journal,region){return foundInRegion(journal,region).size===REGIONS[region].life.length;}
+export function unlockedRegion(journal,region){
+ return Number.isInteger(region)&&region>=0&&region<REGIONS.length&&REGIONS.slice(0,region).every((_,i)=>regionComplete(journal,i));
+}
+export function nextRegion(journal,region){
+ const next=region+1;
+ return unlockedRegion(journal,next)?next:0;
+}
