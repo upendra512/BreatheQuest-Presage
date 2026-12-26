@@ -38,3 +38,22 @@ button:focus-visible,canvas:focus-visible,input:focus-visible{outline:3px solid 
 .high-contrast .primary{color:#05201e}.high-contrast .world-tile.selected{border:2px solid white}
 @media(max-width:900px){.world-map{grid-template-columns:repeat(3,minmax(0,1fr))}.mission{left:12px;right:12px}}
 @media(max-width:520px){.world-map{grid-template-columns:repeat(2,minmax(0,1fr))}.expedition{padding:12px}.expedition-head h2{font-size:16px}.world-tile span:first-child{font-size:11px}.mission span{font-size:17px}.mission p{font-size:11px}.mission{max-width:240px}.brand p{letter-spacing:.7px}.status{font-size:9px;padding:8px}.shell{padding:12px}}
+/* Narrow screens: allow header, atlas labels, navigation and footer to wrap
+   instead of clipping the page or hiding overflow. */
+@media(max-width:520px){
+ header{flex-wrap:wrap;align-items:flex-start;gap:10px}
+ .brand{min-width:0;max-width:100%}.brand>div:last-child{min-width:0}
+ .logo{flex-shrink:0}.brand p{overflow-wrap:anywhere}
+ header .status{max-width:100%;overflow-wrap:anywhere}
+ .expedition-head{flex-wrap:wrap}.world-tile{min-width:0;overflow-wrap:anywhere}
+ .world,.layout,aside,.journal-panel{min-width:0;max-width:100%}
+ .arrows{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)}
+ .arrows button{min-width:0;padding:10px 4px;overflow-wrap:anywhere}
+ .journal-panel #next,.journal-panel #clearJournal{max-width:100%;margin:4px 0;width:100%}
+ .hud,.scenefoot{gap:6px}.hud .sector,.hud #discoveries{min-width:0;font-size:10px;padding:7px;overflow-wrap:anywhere}
+ .scenefoot .smallpill{max-width:40%;padding:6px;overflow-wrap:anywhere}
+ footer{flex-wrap:wrap;overflow-wrap:anywhere}
+}
+/* Override the compact monitor row layout for the multi-row ecosystem panel. */
+.monitor>.effects{display:block;min-width:0;max-width:100%}
+.effects>div{min-width:0;flex-wrap:wrap}.effects p{overflow-wrap:anywhere}

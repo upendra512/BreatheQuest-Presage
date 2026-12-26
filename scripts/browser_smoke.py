@@ -77,7 +77,8 @@ try:
         assert page.locator("#total").inner_text()=="0 / 25"
         assert not errors,errors
         page.set_viewport_size({"width":390,"height":844});page.wait_for_timeout(250)
-        assert page.evaluate("() => document.documentElement.scrollWidth<=window.innerWidth"),"mobile overflow"
+        overflow=page.evaluate("""() => ({width:window.innerWidth,scroll:document.documentElement.scrollWidth, elements:[...document.querySelectorAll('body *')].map(e=>({tag:e.tagName,id:e.id,classes:String(e.className),right:e.getBoundingClientRect().right,left:e.getBoundingClientRect().left})).filter(e=>e.right>window.innerWidth+1||e.left< -1).slice(0,12)})""")
+        assert overflow["scroll"]<=overflow["width"],f"mobile overflow: {overflow}"
         print("Browser smoke: five regions, 25 discoveries, atlas unlocks, privacy/no-key, reduced motion, high contrast, speed, persistence, mobile width; no page errors",flush=True)
         b.close()
 finally:
