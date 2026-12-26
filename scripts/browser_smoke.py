@@ -36,33 +36,49 @@ try:
                 finally:page.keyboard.up(key)
             wait(lambda:count()>=c)
             print("Depth scan",c,flush=True)
-        wait(lambda:count()==1)
-        for goal,c in [(36,2),(25,3),(72,4),(84,5)]:aim(goal,c)
+        assert page.locator("#worldMap button").count()==5
+        assert page.locator("#worldMap button:disabled").count()==4
+        assert page.locator("#flowEffect").inner_text()=="Neutral"
+        for region, name in enumerate(["LUMEN REEF","MIDNIGHT GARDEN","CRYSTAL CAVERNS","LOST SANCTUARY","ABYSSAL KINGDOM"]):
+            assert name in page.locator("#sector").inner_text()
+            wait(lambda:count()>=1)
+            goals=[39,19,64,79] if region==1 else [36,25,72,84]
+            for goal,c in zip(goals,range(2,6)):aim(goal,c)
+            assert count()==5
+            assert page.locator("#total").inner_text()==f"{(region+1)*5} / 25"
+            if region<4:
+                assert page.locator("#worldMap button:disabled").count()==3-region
+                page.locator("#next").click()
+        assert "Expedition complete" in page.locator("#expeditionStatus").inner_text()
+        assert page.locator("#worldCount").inner_text()=="5 / 5 surveyed"
+        assert page.locator("#worldMap button:disabled").count()==0
+        page.locator("#worldMap button").nth(2).click()
+        assert "CRYSTAL" in page.locator("#sector").inner_text()
         assert count()==5
-        page.locator("#next").click()
-        assert "MIDNIGHT" in page.locator("#sector").inner_text()
-        # At .5, the star colony is in scan range; then visit the other four.
-        wait(lambda:count()>=1)
-        for goal,c in [(39,2),(19,3),(64,4),(79,5)]:aim(goal,c)
-        assert count()==5 and page.locator("#total").inner_text()=="10 / 10"
+        page.locator("#contrast").check()
+        assert page.locator("body").evaluate("(el) => el.classList.contains('high-contrast')")
+        page.locator("#speed").select_option(".5")
+        page.locator("#strength").select_option("0")
+        assert page.locator("#flowEffect").inner_text()=="Neutral"
         assert page.locator("#source").inner_text()=="CAMERA OFF · PRACTICE"
         page.locator("#reduced").check()
+        if os.getenv("BREATHEQUEST_PRACTICE_SCREENSHOT"):page.screenshot(path=os.environ["BREATHEQUEST_PRACTICE_SCREENSHOT"],full_page=True)
         # Verify reload restores gameplay-only journal and pause stops scanning/movement.
         page.reload()
-        wait(lambda:page.locator("#total").inner_text()=="10 / 10")
+        wait(lambda:page.locator("#total").inner_text()=="25 / 25")
         page.get_by_role("button",name="Play without camera").click()
         page.locator("#pause").click()
         before=depth();page.keyboard.down("ArrowUp");page.wait_for_timeout(200);page.keyboard.up("ArrowUp")
         assert abs(depth()-before)<.01,"paused navigation moved"
         page.locator("#pause").click()
         page.locator("#clearJournal").click()
-        assert page.locator("#total").inner_text()=="0 / 10"
+        assert page.locator("#total").inner_text()=="0 / 25"
         page.reload()
-        assert page.locator("#total").inner_text()=="0 / 10"
+        assert page.locator("#total").inner_text()=="0 / 25"
         assert not errors,errors
         page.set_viewport_size({"width":390,"height":844});page.wait_for_timeout(250)
         assert page.evaluate("() => document.documentElement.scrollWidth<=window.innerWidth"),"mobile overflow"
-        print("Browser smoke: both regions, 10 discoveries, consent/no-key checks, reduced motion, mobile width; no page errors",flush=True)
+        print("Browser smoke: five regions, 25 discoveries, atlas unlocks, privacy/no-key, reduced motion, high contrast, speed, persistence, mobile width; no page errors",flush=True)
         b.close()
 finally:
     s.terminate();s.wait(timeout=5)

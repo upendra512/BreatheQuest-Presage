@@ -8,7 +8,8 @@ test('loopback server requires token, explicit consent and never starts without 
   await new Promise((resolve,reject)=>{let timer=setTimeout(()=>reject(Error('startup timeout')),5000);child.stdout.once('data',()=>{clearTimeout(timer);resolve()});child.once('error',reject);});
   const origin='http://127.0.0.1:4187';
   assert.equal((await fetch(origin+'/api/session',{headers:{origin:'https://example.invalid'}})).status,403);
-  const r=await fetch(origin+'/api/session');assert.equal(r.headers.get('cross-origin-resource-policy'),'same-origin');assert.equal(r.headers.get('referrer-policy'),'no-referrer');const page=await fetch(origin);assert.equal(page.headers.get('cross-origin-resource-policy'),'same-origin');const session=await r.json();assert.equal(session.ready,false);assert.equal(session.state,'idle');
+  const r=await fetch(origin+'/api/session');assert.equal(r.headers.get('cross-origin-resource-policy'),'same-origin');assert.equal(r.headers.get('referrer-policy'),'no-referrer');for(const asset of ['/ecosystem.js','/scenery.js','/journal.js']){const module=await fetch(origin+asset);assert.equal(module.status,200);assert.match(module.headers.get('content-type'),/javascript/);}
+  const page=await fetch(origin);assert.equal(page.headers.get('cross-origin-resource-policy'),'same-origin');const session=await r.json();assert.equal(session.ready,false);assert.equal(session.state,'idle');
   const send=(path,h={})=>fetch(origin+'/api/'+path,{method:'POST',headers:{origin,...h}});
   assert.equal((await send('start')).status,403);
   assert.equal((await send('start',{'x-session-token':session.token})).status,403);
