@@ -1,6 +1,6 @@
-# BreatheQuest — The Living Tide
+# BreatheQuest 2.0 — The Living Tide
 
-New solo entry candidate for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore Lumen Reef and Midnight Garden and collect ten distinct lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
+New solo entry candidate for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore five sequentially unlocked worlds and collect 25 distinct fictional lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
 
 ## Run free on your own Windows laptop
 
@@ -20,14 +20,14 @@ For genuine live mode:
    try { npm start } finally { Remove-Item Env:PRESAGE_API_KEY -ErrorAction SilentlyContinue }
    ```
    Copy the key from your developer dashboard directly into the hidden prompt; never put it in chat, source code, screenshots, or command-line arguments. After stopping the server, clear your clipboard if you copied the key and check that the environment variable is gone.
-3. Open the local page. Read the camera disclosure, explicitly check consent, then choose **Connect live SmartSpectra**. Center yourself with chest visible and normal lighting; breathe normally. Wait for VALIDATED and a count of live samples. The current visualization and ship motion respond to actual SDK data.
+3. Open the local page. Read the camera disclosure, explicitly check consent, then choose **Connect live SmartSpectra**. Center yourself with chest visible and normal lighting; breathe normally. Wait for VALIDATED and a count of live samples. The world-effect panel, creature sway, lighting, particles and water current respond to actual SDK data. Calibration is rolling and relative to each session, not a health or breathing score.
 4. Move using keyboard or onscreen controls. Stop motion near a lifeform to scan (do not hold your breath). Observe live currents, loss-of-signal neutral behavior, and manual fallback. Stop at any time. Session cap: 2 minutes; page heartbeat lease: 10 seconds.
 5. Record real live SDK behavior and the stop/clear state. A screenshot of practice mode is not live evidence. The contest requires a demo clearly showing the live Presage signal; public hosting is optional, but a public source repo and DEV post are required. Only publish after real verification.
 
 ## Design and architecture
 - `server.mjs`: loopback-only Node server, real SmartSpectraSDK native camera input, validation events, protobuf decode, safety shutdown and explicit consent endpoint. `camera-session.mjs` enforces unique per-tab tokens, exclusive ownership, revocable consent, timed lease, and fail-closed cleanup. `sdk-adapter.mjs` requests only chest breathing metrics. No key embedded in client pages. Native SDK supports Windows x64, macOS Apple Silicon, and Linux x64/ARM64 subject to documented requirements.
 - `signal.mjs`: short rolling chest-signal normalization, duplicate/out-of-order rejection, validation and staleness gate; no interpretation of normal/abnormal breathing or health status.
-- `public/`: original hand-authored canvas graphics and interactive game, keyboard/pointer controls, visible source state, user-controlled reduced motion, optional tide assist, and a journal with two regions. `dive-engine.js` isolates deterministic game rules.
+- `public/`: original hand-authored canvas graphics and interactive game, keyboard/pointer controls, visible source state, user-controlled reduced motion, optional tide assist, and a journal with five regions. `dive-engine.js` isolates deterministic game rules.
 - Local camera authorization and SDK authentication are distinct; camera consent is revoked on explicit stop or loss of page contact.
 - Practice mode uses only manual controls and ambient decorative animation; no generated biometric samples.
 
@@ -39,7 +39,25 @@ Only a consenting adult user should test this project. The user must opt in befo
 - Official SDK protobuf wire-format decoder verified against an explicitly synthetic unit test packet. It is **not live camera evidence**.
 - Node regression tests cover: consent/token, no-key fail closed, signal quality/reset, timestamps, SDK protobuf adapter, exclusive owner, lease expiry, cancellation during startup, SDK error cleanup, manual traversal, validated current and bounds.
 - Desktop and mobile practice-mode interaction tested in real Chromium; see TEST_RESULTS.md. No camera or API key in the build environment; actual camera startup and real signal are still unverified.
-- Practice screenshot marked CAMERA OFF / PRACTICE.
+- Historical 1.x practice screenshot marked CAMERA OFF / PRACTICE; not current 2.0 or live-camera evidence.
+
+## Expedition 2.0
+
+| World | Survey |
+|---|---|
+| Lumen Reef | Sunlit reef nursery |
+| Midnight Garden | Bioluminescent garden |
+| Crystal Caverns | Crystal chambers |
+| Lost Sanctuary | Submerged ruins |
+| Abyssal Kingdom | Deep-ocean refuge |
+
+The atlas unlocks worlds sequentially, retains completed surveys after reload, and allows revisiting unlocked worlds. All 25 discoveries are attainable without a camera. The game uses original procedural scenery; its ambient animation never represents fake measurements.
+
+### Ecosystem response
+
+`signal.mjs` calculates a rolling quantile-based adaptive relative input from validated chest-motion packets. `public/ecosystem.js` translates the signed bounded input to water displacement, particle drift, creature sway and light intensity. Stale, unvalidated and malformed input yields neutral effects. Manual steering takes precedence over tide drift, and discoveries never depend on the signal magnitude or breathing performance. Reduced motion suppresses sensor-driven animation, while the separately adjustable effect strength can turn it off.
+
+Controls: arrows or W/S, onscreen buttons, adjustable steering speed, sonar text, pause, high contrast, and a resettable discovery-only journal. The setup guide shows whether the server has a configured key but never exposes the key.
 
 ## Expedition improvements
 

@@ -1,11 +1,11 @@
 {
   "name": "breathequest",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A privacy-first breath-responsive underwater exploration game",
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "check": "node --check server.mjs && node --check public/game.js"
+    "check": "node --check server.mjs && node --check camera-session.mjs && node --check signal.mjs && node --check sdk-adapter.mjs && node --check public/game.js && node --check public/dive-engine.js && node --check public/journal.js && node --check public/ecosystem.js && node --check public/scenery.js"
   },
   "keywords": [],
   "author": "",

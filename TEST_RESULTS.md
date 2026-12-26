@@ -10,3 +10,8 @@
 - 30 dependency-independent tests passed locally on Node 24, including new exact-boundary signal, malformed payload, cleanup, late lease, resource privacy, and journal tests.
 - The 31st test imports the official SDK decoder. The fresh workspace could not install the SDK from its offline npm cache; the full suite is delegated to the public GitHub CI matrix. No real webcam measurement has been performed.
 - The browser smoke test now checks persistent discovery-only storage, pause and reset. Local Chromium could not start because its executable was missing; GitHub's Ubuntu browser job provides fresh Chromium.
+
+## December 26 — Expedition 2.0
+- Local dependency-independent suite: 41 passing; added five-region traversal and unlocks, adaptive offset/scale invariance, 1,800-packet bounded buffer, independent visual effects, malformed/invalid input neutrality, reduced motion and manual control priority.
+- Official SDK decoder and desktop/mobile Chromium suite run in the public CI matrix; the real camera and authenticated stream remain unverified until a consenting human runs the application.
+- Browser regression checks 25 discoveries, sequential atlas locks, revisit, completion, local persistence/reset, high contrast, effect strength, speed, pause and mobile layout. The older practice screenshot is historical, not an image of 2.0.
