@@ -513,7 +513,7 @@ function buildWorldGeometry(terrain){
  }
  return new Float32Array(verts);
 }
-const VS=`attribute vec3 aPosition,aNormal,aColor;attribute float aGlow,aSway;
+const VS=`precision mediump float;attribute vec3 aPosition,aNormal,aColor;attribute float aGlow,aSway;
 uniform float uAspect,uTime,uDepth,uFlow,uMotion; varying vec3 vColor,vPos,vNormal;varying float vDistance,vGlow;
 void main(){vec3 p=aPosition;p.x+=sin(uTime*.7+p.y*.9+p.z*.26)*aSway*.18*uMotion+uFlow*aSway*.08;
  float d=7.2-p.z;float y=p.y+(uDepth-.5)*1.8*uMotion;float x=p.x+sin(uTime*.12)*.20*uMotion;
@@ -530,13 +530,13 @@ function createWorldRenderer(canvas){
  let gl,program,buffer,locations={},uniforms={},region='',count=0,ready=false;
  function init(){
   try{
-   gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!gl)return false;
-   function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);throw Error('Shader unavailable');}return sh;}
-   const vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return false;
+   gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!gl){console.warn('BreatheQuest: WebGL unavailable; using compatibility renderer.');return false;}
+   function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const detail=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error('Shader unavailable: '+detail);}return sh;}
+   const vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Program unavailable: '+gl.getProgramInfoLog(program));
    for(const n of ['aPosition','aNormal','aColor','aGlow','aSway'])locations[n]=gl.getAttribLocation(program,n);
    for(const n of ['uAspect','uTime','uDepth','uFlow','uMotion','uWater','uLight'])uniforms[n]=gl.getUniformLocation(program,n);
    buffer=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);region='';return true;
-  }catch{return false;}
+  }catch(e){console.warn('BreatheQuest: WebGL initialization failed:',e?.message||'unknown issue');return false;}
  }
  ready=init();
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;});
@@ -553,7 +553,7 @@ function createWorldRenderer(canvas){
     for(const [name,size,offset] of [['aPosition',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9],['aSway',1,10]]){const loc=locations[name];if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,44,offset*4);}
     gl.uniform1f(uniforms.uAspect,cw/ch);gl.uniform1f(uniforms.uTime,motion?time%10000:0);gl.uniform1f(uniforms.uDepth,clamp(Number.isFinite(depth)?depth:.5,0,1));gl.uniform1f(uniforms.uFlow,motion&&Number.isFinite(flow)?clamp(flow,-1,1):0);gl.uniform1f(uniforms.uMotion,motion?1:0);gl.uniform1f(uniforms.uLight,clamp(Number.isFinite(illumination)?illumination:1,0,2));gl.uniform3fv(uniforms.uWater,(palettes[terrain]||palettes.reef).water);
     gl.drawArrays(gl.TRIANGLES,0,count);return !gl.isContextLost();
-   }catch{return false;}
+   }catch(e){ready=false;console.warn('BreatheQuest: WebGL render failed:',e?.message||'unknown issue');return false;}
   }
  };
 }
