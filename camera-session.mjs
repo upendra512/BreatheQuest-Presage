@@ -1,6 +1,9 @@
 import {randomBytes} from 'node:crypto';
 import {TideSignal} from './signal.mjs';
 const TOKEN_TTL_MS=3600000;
+// Only allowlisted guidance is exposed; never forward native strings or credentials.
+const validationHints={0:'Signal validated; collecting live samples. Breathe normally.',1:'Face not detected. Face the camera.',2:'Only one person should be in frame.',3:'Center your face in the camera.',4:'Adjust distance from the camera.',5:'Camera image too dark. Add light in front of you.',6:'Camera image too bright. Avoid backlighting.',7:'Upper chest not visible. Adjust framing.',10:'Camera tuning. Please wait.',11:'Camera frame rate too low. Improve lighting, close other camera apps and try the 640x480 / 30 fps profile.',12:'Too much movement. Sit comfortably and breathe normally.',13:'Move slightly away from the camera.',14:'Move slightly closer to the camera.',15:'Adjust camera angle; face too high.',16:'Adjust camera angle; face too low.',17:'Face the camera directly.'};
+
 export class CameraSession {
   constructor(makeAdapter, clock=Date.now) {
     this.makeAdapter=makeAdapter;this.clock=clock;this.tokens=new Map();this.signal=new TideSignal(clock);
@@ -29,7 +32,7 @@ export class CameraSession {
       try{
         adapter=await this.makeAdapter(key,{
           status:status=>{if(current()&&status===3){this.state='measuring';this.hint='Breathe normally.';}else if(current()&&status===5)void this.stop(token,'Camera processing failed.');},
-          validation:(code,description)=>{if(current()){this.signal.validate(code);this.hint=code===0?'Signal validated; breathe normally.':'Signal not validated. Adjust framing and lighting.';}},
+          validation:(code,description)=>{if(current()){this.signal.validate(code);this.hint=Object.hasOwn(validationHints,code)?validationHints[code]:'Signal not validated. Adjust framing and lighting.';}},
           sample:(value,ts)=>{if(current())this.signal.ingest(value,ts);},
           error:()=>{if(current())void this.stop(token,'SmartSpectra session closed after an error.');}
         });
