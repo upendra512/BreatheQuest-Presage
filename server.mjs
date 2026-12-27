@@ -6,7 +6,7 @@ import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
 import {parsePort,keyReady} from './runtime.mjs';
 const port=parsePort(process.env.PORT),host='127.0.0.1',origin='http://'+host+':'+port;
 const camera=new CameraSession(makeSmartSpectraAdapter);
-const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js","/ecosystem.js":"ecosystem.js","/scenery.js":"scenery.js","/world3d.js":"world3d.js","/expedition.js":"expedition.js","/ocean-audio.js":"ocean-audio.js","/live-receipt.js":"live-receipt.js","/fonts/barlow-condensed-bold.ttf":"fonts/barlow-condensed-bold.ttf","/fonts/space-grotesk-regular.ttf":"fonts/space-grotesk-regular.ttf"};
+const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js","/ecosystem.js":"ecosystem.js","/scenery.js":"scenery.js","/world3d.js":"world3d.js","/expedition.js":"expedition.js","/ocean-audio.js":"ocean-audio.js","/live-receipt.js":"live-receipt.js","/echo-course.js":"echo-course.js","/switch-access.js":"switch-access.js","/fonts/barlow-condensed-bold.ttf":"fonts/barlow-condensed-bold.ttf","/fonts/space-grotesk-regular.ttf":"fonts/space-grotesk-regular.ttf"};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(JSON.stringify(data));}
 const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
@@ -19,7 +19,7 @@ const server=http.createServer(async (req,res)=>{
   if(req.method==='POST'&&url.pathname.startsWith('/api/')){
     if(req.headers.origin!==origin||!camera.authorized(req.headers['x-session-token']))return json(res,403,{error:'Consent session required'});
     const token=req.headers['x-session-token'];
-    if(url.pathname==='/api/start'){if(req.headers['x-camera-consent']!=='yes')return json(res,403,{error:'Explicit camera consent required'});try {const state=await camera.start(token,process.env.PRESAGE_API_KEY);return json(res,200,{state});}catch(e){return json(res,400,{error:e.message});}}
+    if(url.pathname==='/api/start'){if(req.headers['x-camera-consent']!=='yes')return json(res,403,{error:'Explicit camera consent required'});try {const state=await camera.start(token,process.env.PRESAGE_API_KEY,req.headers['x-sensor-profile']??'chest');return json(res,200,{state});}catch(e){return json(res,400,{error:e.message});}}
     if(url.pathname==='/api/stop'){await camera.stop(token);return json(res,200,{state:'idle'});}
     if(url.pathname==='/api/status'){return json(res,200,camera.status(token));}
     return json(res,404,{error:'Unknown route'});
