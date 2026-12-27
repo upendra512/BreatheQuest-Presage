@@ -24,6 +24,8 @@ try:
         assert page.evaluate("document.fonts.check('400 14px Space')")
         assert page.locator(".effects").evaluate("el => getComputedStyle(el).display") == "block"
         assert page.locator("#launchCount").inner_text() == "00 / 25"
+        assert page.locator("#ping").is_disabled()
+        assert page.locator("#objectiveTitle").inner_text()=="BEGIN YOUR SURVEY"
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         if os.getenv("BREATHEQUEST_LANDING_SCREENSHOT"): page.screenshot(path=os.environ["BREATHEQUEST_LANDING_SCREENSHOT"],full_page=True)
 
@@ -32,8 +34,13 @@ try:
         page.locator("#consent").check();page.get_by_role("button",name="Connect live SmartSpectra").click()
         wait(lambda:"PRESAGE_API_KEY" in page.locator("#hint").inner_text())
         page.locator("#consent").uncheck()
-        page.get_by_role("button",name="Play without camera").click()
+        page.locator("#quickDive").click()
         wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
+        wait(lambda:page.locator("#ping").is_enabled())
+        page.locator("#ping").click()
+        assert "Sonar contact" in page.locator("#sceneMsg").inner_text()
+        assert page.locator("#quality").inner_text()=="OFF"
+        assert page.locator("#scanProgress").evaluate("el => el.max")==100
         def count():return int(page.locator("#discoveries").inner_text().split("/")[0])
         def depth():return float(re.search(r"top:\s*([0-9.]+)",page.locator("#pointer").get_attribute("style")).group(1))
         def aim(goal,c):
@@ -59,6 +66,8 @@ try:
                 page.locator("#next").click()
         assert "Expedition complete" in page.locator("#expeditionStatus").inner_text()
         assert page.locator("#worldCount").inner_text()=="5 / 5 surveyed"
+        wait(lambda:page.locator("#objectiveTitle").inner_text()=="SECTOR SURVEYED")
+        assert page.locator("#scanPercent").inner_text()=="100%"
         assert page.locator("#launchCount").inner_text()=="25 / 25"
         assert page.locator("#worldMap button:disabled").count()==0
         page.locator("#worldMap button").nth(2).click()

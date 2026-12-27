@@ -1,4 +1,4 @@
-import {REGIONS,makeDive,stepDive} from '/dive-engine.js';
+import {REGIONS,makeDive,stepDive,navigationReadout} from '/dive-engine.js';
 import {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife,regionComplete,unlockedRegion,nextRegion} from '/journal.js';
 import {ecosystemState,signalState} from '/ecosystem.js';
 import {paintScenery} from '/scenery.js';
@@ -9,12 +9,12 @@ let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
 let dive=startDive(0);
-let paused=false,steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pingAt=-Infinity,paused=false,steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('reduced').checked=reduced;$('reduced').onchange=()=>reduced=$('reduced').checked;
 $('contrast').onchange=()=>{highContrast=$('contrast').checked;document.body.classList.toggle('high-contrast',highContrast);};
 function visit(region){
  if(!unlockedRegion(journal,region))return;
- dive=startDive(region);$('sceneMsg').textContent='Welcome to '+REGIONS[region].name+'.';renderJournal();canvas.focus();
+ dive=startDive(region);pingAt=-Infinity;$('sceneMsg').textContent='Welcome to '+REGIONS[region].name+'.';renderJournal();canvas.focus();
 }
 function renderMap(){
  const count=REGIONS.filter((_,i)=>regionComplete(journal,i)).length;
@@ -43,13 +43,16 @@ function renderJournal(){
  $('expeditionStatus').textContent=journal.size===totalLife?'Expedition complete! Every lifeform is in your field journal.':(totalLife-journal.size)+' lifeforms left to discover across five worlds.';
  $('journal').replaceChildren(...REGIONS[dive.region].life.map((p,i)=>{
    const li=document.createElement('li'),found=journal.has(dive.region+':'+i);
-   li.textContent=found?p.name+' — '+p.note:'Undiscovered lifeform '+(i+1);li.className=found?'found':'unknown';return li;
+   const name=document.createElement('strong'),note=document.createElement('span');
+   name.textContent=found?p.name:'UNSURVEYED';note.textContent=found?p.note:'Use sonar to find this lifeform.';
+   li.className=found?'found':'unknown';li.dataset.specimen=String(i);li.style.setProperty('--specimen',p.c);
+   li.append(name,note);return li;
  }));
  $('next').disabled=!regionComplete(journal,dive.region);
  $('next').textContent=dive.region===REGIONS.length-1?'Return to Lumen Reef':'Explore '+REGIONS[dive.region+1].name;
 }
 $('next').onclick=()=>visit(nextRegion(journal,dive.region));
-$('clearJournal').onclick=()=>{journal.clear();clearJournal(storage);dive=startDive(0);renderJournal();$('sceneMsg').textContent='Discovery journal reset.';};
+$('clearJournal').onclick=()=>{pingAt=-Infinity;journal.clear();clearJournal(storage);dive=startDive(0);renderJournal();$('sceneMsg').textContent='Discovery journal reset.';};
 const specks=Array.from({length:145},(_,i)=>({x:((i*73+13)%173)/173,y:((i*59+21)%163)/163,r:1+(i%5)*.25}));
 function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);}resize();addEventListener('resize',resize);
 function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
@@ -60,10 +63,20 @@ async function stopCamera(){++requestId;live=false;tide=0;samples=0;mode='standb
 $('camera').onclick=async()=>{if(['live','connecting'].includes(mode))return;if(!$('consent').checked){$('hint').textContent='Please read and enable camera consent first.';return;}if(!token){$('hint').textContent='Local server unavailable.';return;}$('camera').disabled=true;mode='connecting';cameraState='starting';quality='warming';const request=++requestId;updateUI();try{const s=await post('start');if(request!==requestId)return;if(!$('consent').checked||s.state==='idle'){await stopCamera();return;}mode='live';cameraState=s.state;canvas.focus();$('hint').textContent='Camera session started. Breathe normally.';$('sceneMsg').textContent='Waiting for live camera signal…';}catch(e){if(request===requestId){mode='standby';$('hint').textContent=e.message;}}finally{$('camera').disabled=false;updateUI();}};
 $('stop').onclick=async()=>{if(await stopCamera())$('hint').textContent='Camera stopped. Signal buffer cleared.';$('consent').checked=false;};
 $('practice').onclick=async()=>{if(['live','connecting'].includes(mode))await stopCamera();mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Practice mode uses manual steering only. No camera or synthetic biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
-$('pause').onclick=()=>{paused=!paused;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused. Stop camera separately if desired.':'Exploration resumed.';};
-$('restart').onclick=()=>{dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
+$('quickDive').onclick=()=>{$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
+$('liveSetup').onclick=()=>{$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
+function ping(){
+ if(paused||!['practice','live'].includes(mode))return;
+ pingAt=performance.now();
+ const n=navigationReadout(dive);
+ $('sceneMsg').textContent=n.state==='complete'?'Sector surveyed. Explore the atlas.':n.direction==='hold'?'Sonar contact — stay at this depth to scan.':'Sonar contact — steer '+n.direction+'.';
+ canvas.focus();
+}
+$('ping').onclick=ping;
+$('pause').onclick=()=>{paused=!paused;pingAt=-Infinity;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused. Stop camera separately if desired.':'Exploration resumed.';};
+$('restart').onclick=()=>{pingAt=-Infinity;dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
 $('consent').onchange=()=>{if(!$('consent').checked&&['live','connecting'].includes(mode))void stopCamera();};
-addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
+addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
 for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065*Number($('speed').value)));};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;if(['live','connecting'].includes(mode))void stopCamera();}});
 addEventListener('pagehide',()=>{if(token&&['live','connecting'].includes(mode))fetch('/api/stop',{method:'POST',headers:{'x-session-token':token},keepalive:true}).catch(()=>{});});
@@ -71,7 +84,7 @@ setInterval(async()=>{if(!['live','connecting'].includes(mode)||polling)return;p
 function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
 function line(points,color,width){ctx.beginPath();for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
 function reef(x,y,h,col){ctx.save();ctx.translate(x,y);for(let j=0;j<7;j++){let a=(j-3)*.42;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a)*h*.5,-h*.45,Math.sin(a)*h,-h*(.6+Math.cos(a)*.4));ctx.strokeStyle=col;ctx.lineWidth=3+(j%2)*2;ctx.stroke();circle(Math.sin(a)*h,-h*(.6+Math.cos(a)*.4),3,col);}ctx.restore();}
-function creature(i,x,y,c,t,lit){
+function creature(i,x,y,c,t,lit,region){
  ctx.save();ctx.translate(x,y+Math.sin(t+i)*5);ctx.globalAlpha=lit?1:.5;ctx.shadowColor=c;ctx.shadowBlur=lit?18:5;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=1.8;
  if(i===0){ // jelly: bell and independently swaying fronds
   ctx.beginPath();ctx.ellipse(0,-2,13,11,0,Math.PI,2*Math.PI);ctx.lineTo(13,3);ctx.quadraticCurveTo(0,9,-13,3);ctx.closePath();ctx.fill();
@@ -86,6 +99,13 @@ function creature(i,x,y,c,t,lit){
  }else{ // radial bloom
   for(let j=0;j<9;j++){ctx.save();ctx.rotate(j*Math.PI*2/9+t*.08);ctx.beginPath();ctx.ellipse(8,0,10,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}circle(0,0,6,'#ddffff');
  }
+ // Each biome gives its specimens a distinct anatomical detail, drawn in the
+ // same canvas without shipping external art or using personal signals.
+ ctx.globalAlpha=lit?.88:.44;ctx.shadowBlur=0;ctx.lineWidth=1.2;ctx.strokeStyle='#eafff6';ctx.fillStyle='#eafff6';
+ if(region===1){for(let j=0;j<4;j++)circle(Math.cos(j*1.57)*8,Math.sin(j*1.57)*4,1.3,'#fff4da');}
+ if(region===2){ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(0,-9);ctx.lineTo(9,0);ctx.lineTo(0,9);ctx.closePath();ctx.stroke();}
+ if(region===3){ctx.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3;j?ctx.lineTo(Math.cos(a)*7,Math.sin(a)*7):ctx.moveTo(Math.cos(a)*7,Math.sin(a)*7);}ctx.closePath();ctx.stroke();}
+ if(region===4){ctx.setLineDash([1,3]);ctx.beginPath();ctx.arc(0,0,13+(i%2)*4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
  ctx.restore();
 }
 // Shaded, original submersible sprite: lens, skids, metal hull and beam.
@@ -104,14 +124,24 @@ function paintSubmersible(ctx,x,y,active,t,contrast){
  if(active){for(let i=0;i<3;i++){ctx.strokeStyle='#a9f7ec44';ctx.lineWidth=1;ctx.beginPath();ctx.arc(-51-i*8-(t*12%7),Math.sin(t*3+i)*5,2+i,0,Math.PI*2);ctx.stroke();}}
  ctx.restore();
 }
-function sonarText(dive){const targets=REGIONS[dive.region].life.filter((_,i)=>!dive.found.has(i));if(!targets.length)return 'All lifeforms discovered in this reef.';const target=targets.reduce((a,b)=>Math.abs(a.y-dive.depth)<=Math.abs(b.y-dive.depth)?a:b);const delta=target.y-dive.depth;return Math.abs(delta)<.048?'Sonar: lifeform nearby. Hold position to scan.':'Sonar: swim '+(delta<0?'up':'down')+' toward the next lifeform.';}
+function updateObjective(active){
+ const n=navigationReadout(dive,{active});
+ const title=n.state==='complete'?'SECTOR SURVEYED':paused?'EXPEDITION PAUSED':n.state==='scanning'?'CONTACT ACQUIRED':n.state==='seeking'?(n.direction==='up'?'ASCEND TO CONTACT':'DESCEND TO CONTACT'):'BEGIN YOUR SURVEY';
+ const desc=n.state==='complete'?'Select your next destination in the atlas.':paused?'Resume whenever you are ready.':n.state==='scanning'?'Hold your position, not your breath.':n.state==='seeking'?'Steer toward the nearest undiscovered lifeform.':'Choose manual controls or connect a live tide.';
+ const values={objectiveTitle:title,objectiveText:desc,scanPercent:n.progress+'%'};
+ for(const [id,value] of Object.entries(values))if($(id).textContent!==value)$(id).textContent=value;
+ $('scanProgress').value=n.progress;$('ping').disabled=!active;
+ const sonar=n.state==='complete'?'All lifeforms discovered in this reef.':n.state==='scanning'?'Sonar: lifeform nearby. Hold position to scan.':n.state==='seeking'?'Sonar: swim '+n.direction+' toward the next lifeform.':'Sonar inactive.';
+ if($('sonar').textContent!==sonar)$('sonar').textContent=sonar;
+ return n;
+}
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  const m=(keys.has('arrowup')||keys.has('w')?-1:0)+(keys.has('arrowdown')||keys.has('s')?1:0)+steer;
  stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked,speed:Number($('speed').value),strength:Number($('strength').value)});
  const subY=dive.depth,discovered=dive.found,scanProgress=dive.progress;
- const sonar=active?sonarText(dive):'Sonar inactive.';if($('sonar').textContent!==sonar)$('sonar').textContent=sonar;
+ const nav=updateObjective(active);
  if(dive.newFinds.length){for(const i of dive.newFinds){journal.add(dive.region+':'+i);lastDiscovery=Date.now();$('sceneMsg').textContent='Discovered: '+life[i].name+(discovered.size===life.length?' — '+REGIONS[dive.region].name+' complete!':'');}dive.newFinds=[];saveJournal(storage,journal);renderJournal();}
  const t=reduced?0:now/1000;
  const effects=ecosystemState({live:live&&mode==='live',tide,reduced,strength:Number($('strength').value)});
@@ -128,11 +158,22 @@ function draw(now){
  for(let i=0;i<life.length;i++){
   const p=life[i],x=Math.max(90,w*p.x),y=h*p.y,near=Math.abs(subY-p.y)<.048&&active;
   if(near){line([[w*.42,h*subY],[x,y]],'rgba(137,255,228,.4)',1.4);}
-  const lit=discovered.has(i)||near;creature(i,x+effects.creatureSway,y,p.c,t,lit);
+  const lit=discovered.has(i)||near;creature(i,x+effects.creatureSway,y,p.c,t,lit,dive.region);
   if(!discovered.has(i)){ctx.beginPath();ctx.arc(x,y+Math.sin(t+i)*5,30,-Math.PI/2,-Math.PI/2+Math.PI*2*(near?scanProgress[i]:1));ctx.strokeStyle=near?p.c:'#517b8a';ctx.lineWidth=near?2:1;ctx.setLineDash(near?[]:[3,5]);ctx.stroke();ctx.setLineDash([]);}
   ctx.fillStyle=highContrast?'#ffffff':lit?p.c:'#94bcc7';ctx.font='12px Space, system-ui';ctx.textAlign='right';ctx.fillText(discovered.has(i)?p.name:near?'Scanning…':'?',x-34,y+4);
  }
- const sx=w*.42,sy=h*subY;paintSubmersible(ctx,sx,sy,active,t,highContrast);
+ const sx=w*.42,sy=h*subY;
+ if(active&&now-pingAt<1800&&!reduced){
+  const phase=Math.max(0,Math.min(1,(now-pingAt)/1800));
+  ctx.save();ctx.strokeStyle='rgba(143,255,221,'+(.75*(1-phase))+')';ctx.lineWidth=2;ctx.setLineDash([5,8]);
+  ctx.beginPath();ctx.arc(sx,sy,20+phase*Math.max(w,h)*.6,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
+ if(active&&nav.index!==null&&now-pingAt<1800){
+   const target=life[nav.index],tx=Math.max(90,w*target.x),ty=h*target.y;
+   ctx.save();ctx.strokeStyle=highContrast?'white':'#93fff0';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(tx,ty,37,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
+ paintSubmersible(ctx,sx,sy,active,t,highContrast);
  if(active){ctx.textAlign='center';ctx.fillStyle='rgba(211,255,240,.7)';ctx.font='12px Space, system-ui';ctx.fillText(live?'LIVE TIDE':'MANUAL',sx,sy+34);}
  $('pointer').style.top=(dive.depth*100)+'%';requestAnimationFrame(draw);
 }

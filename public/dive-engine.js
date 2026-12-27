@@ -50,3 +50,18 @@ export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=t
   if(dive.progress[i]>=1){dive.found.add(i);dive.newFinds.push(i);}
  }
 }
+
+// Read-only gameplay navigation, derived exclusively from position and discoveries.
+// No camera state, signal value, or biometric target is required.
+export function navigationReadout(dive,{active=true}={}){
+ if(!active)return {state:'standby',direction:'none',progress:0,index:null};
+ const region=REGIONS[dive?.region];
+ if(!region||!Number.isFinite(dive.depth)||!(dive.found instanceof Set))return {state:'standby',direction:'none',progress:0,index:null};
+ const targets=region.life.map((p,index)=>({index,delta:p.y-dive.depth})).filter(p=>!dive.found.has(p.index));
+ if(!targets.length)return {state:'complete',direction:'none',progress:100,index:null};
+ const target=targets.reduce((a,b)=>Math.abs(a.delta)<=Math.abs(b.delta)?a:b);
+ const near=Math.abs(target.delta)<.048;
+ const p=dive.progress?.[target.index];
+ return {state:near?'scanning':'seeking',direction:near?'hold':target.delta<0?'up':'down',
+  progress:near&&Number.isFinite(p)?Math.round(clamp(p,0,1)*100):0,index:target.index};
+}

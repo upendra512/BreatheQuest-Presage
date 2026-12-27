@@ -23,6 +23,8 @@ with sync_playwright() as p:
     page.goto((root/"review"/"BreatheQuest_Practice.html").as_uri())
     assert "CAMERA-FREE REVIEW BUILD" in page.locator(".review-banner").inner_text()
     assert page.locator("#camera").is_disabled()
+    assert page.locator("#liveSetup").is_disabled()
+    assert not page.locator("#liveSetup").is_visible()
     assert page.locator("#consent").is_disabled()
     assert page.locator("#stop").is_disabled()
     assert not page.locator("#camera").is_visible()
@@ -34,8 +36,11 @@ with sync_playwright() as p:
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if os.getenv("BREATHEQUEST_LANDING_SCREENSHOT"): page.screenshot(path=os.environ["BREATHEQUEST_LANDING_SCREENSHOT"],full_page=True)
 
-    page.get_by_role("button",name="Start expedition").click()
+    page.locator("#quickDive").click()
     wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
+    wait(lambda:page.locator("#ping").is_enabled())
+    page.locator("#ping").click()
+    assert "Sonar contact" in page.locator("#sceneMsg").inner_text()
     def count():return int(page.locator("#discoveries").inner_text().split("/")[0])
     def depth():return float(re.search(r"top:\s*([0-9.]+)",page.locator("#pointer").get_attribute("style")).group(1))
     def aim(goal,c):

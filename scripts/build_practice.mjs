@@ -13,7 +13,7 @@ function bundle(path,variable,names,prelude=''){
   const code=read(path).replace(/^import .+;$/gm,'').replace(/^export /gm,'');
   return `const ${variable}=(()=>{\n${prelude}\n${code}\nreturn {${names.join(',')}};\n})();\n`;
 }
-const dive=['REGIONS','makeDive','stepDive'];
+const dive=['REGIONS','makeDive','stepDive','navigationReadout'];
 const journal=['loadJournal','saveJournal','clearJournal','foundInRegion','totalLife','regionComplete','unlockedRegion','nextRegion'];
 const ecosystem=['ecosystemState','signalState'];
 const scenery=['paintScenery'];
@@ -27,7 +27,7 @@ const begin=game.indexOf('async function post(path)'),end=game.indexOf("$('pause
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
 game=game.slice(0,begin)+`
 $('keyStatus').textContent='Offline review · no setup required';
-$('camera').disabled=true;$('consent').disabled=true;
+$('camera').disabled=true;$('consent').disabled=true;$('liveSetup').disabled=true;
 $('practice').onclick=()=>{mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Manual controls only. No camera or biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
 `+game.slice(end);
 game=game.split('\n').filter(line=>!line.startsWith("$('consent').onchange=")&&!line.startsWith("addEventListener('pagehide'")&&!line.startsWith('setInterval(async()=>')).join('\n');
@@ -52,7 +52,7 @@ for(const filename of ['barlow-condensed-bold.ttf','space-grotesk-regular.ttf'])
   const data=readFileSync(resolve(root,'public','fonts',filename)).toString('base64');
   css=replaceOnce(css,"url('/fonts/"+filename+"')","url('data:font/ttf;base64,"+data+"')");
 }
-css+=`\n.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}\n`;
+css+=`\n.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}\n`;
 html=replaceOnce(html,'<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>');
 const licenseText=['BARLOW-LICENSE.txt','SPACE-GROTESK-LICENSE.txt'].map(name=>read('fonts/'+name)).join('\n\n');
 html=replaceOnce(html,'<script type="module" src="/game.js"></script>','<script type="text/plain" id="font-licenses">'+licenseText+'</script><script>\n'+script+'\n</script>');

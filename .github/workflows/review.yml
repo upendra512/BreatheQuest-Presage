@@ -1,7 +1,7 @@
 name: Camera-free reviewer build
 on:
   push:
-    branches: [camera-free-review]
+    branches: [camera-free-review, contest-polish]
 permissions:
   contents: read
 jobs:
