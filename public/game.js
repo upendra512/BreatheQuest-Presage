@@ -10,10 +10,36 @@ import {ECHO_COURSES,echoStatus,echoPulse,ambientChannels,EchoDwell} from '/echo
 import {SWITCH_ACTIONS,SwitchScanner,SwitchTrial} from '/switch-access.js';
 const $=id=>document.getElementById(id),canvas=$('ocean'),ctx=canvas.getContext('2d');
 const scene=canvas.closest('.scene'),worldRenderer=createWorldRenderer($('world3d'));
+// Cockpit views share the same game state; no navigation reloads, camera starts,
+ // signal collection or journal mutations happen merely by selecting a view.
+const DECK_VIEWS={mission:'Dive control',atlas:'Expedition atlas',journal:'Field journal',sensors:'Signal console',settings:'Game settings'};
+let activeDeck='mission';
+function openDeck(view,{focusTab=false,scroll=false}={}){
+ if(!Object.hasOwn(DECK_VIEWS,view))return;
+ activeDeck=view;
+ if(document.body.classList.contains('focus-dive')){$('focusDive').click();}
+ for(const name of Object.keys(DECK_VIEWS)){
+  const selected=name===view,tab=$('tab-'+name),panel=$('deck-'+name);
+  tab.setAttribute('aria-selected',String(selected));tab.tabIndex=selected?0:-1;panel.hidden=!selected;
+ }
+ $('deckHeading').textContent=DECK_VIEWS[view];$('consoleScroll').scrollTop=0;
+ if(focusTab)$('tab-'+view).focus();
+ if(scroll&&matchMedia('(max-width:760px)').matches&&view!=='mission')$('deck-'+view).scrollIntoView({block:'start',behavior:'instant'});
+}
+for(const tab of document.querySelectorAll('.deck-nav [role=tab]')){
+ tab.onclick=()=>openDeck(tab.dataset.view,{scroll:true});
+ tab.onkeydown=e=>{
+  const views=Object.keys(DECK_VIEWS);let i=views.indexOf(tab.dataset.view);
+  if(e.key==='ArrowRight')i=(i+1)%views.length;else if(e.key==='ArrowLeft')i=(i+views.length-1)%views.length;else if(e.key==='Home')i=0;else if(e.key==='End')i=views.length-1;else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.stopPropagation();return;}else return;
+  e.preventDefault();e.stopPropagation();openDeck(views[i],{focusTab:true});
+ };
+}
+document.querySelector('.brand').onclick=e=>{e.preventDefault();openDeck('mission');$('dive').scrollIntoView({block:'start',behavior:'instant'});};
+$('headerStop').onclick=()=>$('stop').click();
 let graphicsMode='',depthText='',discoveryUntil=0;
 const mappedLandmarks=new Set(),history=new TideHistory(),audio=new OceanAudio();let transitionUntil=0;
-$('focusDive').onclick=()=>{const active=document.body.classList.toggle('focus-dive');$('focusDive').setAttribute('aria-pressed',String(active));$('focusDive').textContent=active?'EXIT FOCUS':'FOCUS DIVE';$('dive').scrollIntoView({block:'start',behavior:'instant'});canvas.focus();};
-function immersive(active){document.body.classList.toggle('immersive-dive',active);$('immersive').setAttribute('aria-pressed',String(active));$('immersive').textContent=active?'EXIT IMMERSIVE':'IMMERSIVE';if(active){$('dive').scrollIntoView({block:'start',behavior:'instant'});canvas.focus();}}
+$('focusDive').onclick=()=>{const active=document.body.classList.toggle('focus-dive');$('focusDive').setAttribute('aria-pressed',String(active));$('focusDive').textContent=active?'Exit focus':'Focus dive';$('dive').scrollIntoView({block:'start',behavior:'instant'});canvas.focus();};
+function immersive(active){document.body.classList.toggle('immersive-dive',active);$('immersive').setAttribute('aria-pressed',String(active));$('immersive').textContent=active?'Exit immersive':'Immersive';if(active){$('dive').scrollIntoView({block:'start',behavior:'instant'});canvas.focus();}}
 $('immersive').onclick=()=>immersive(!document.body.classList.contains('immersive-dive'));
 $('exitImmersive').onclick=()=>immersive(false);
 $('immersiveStop').onclick=()=>$('stop').click();
@@ -115,13 +141,15 @@ function renderMap(){
  $('worldCount').textContent=count+' / '+REGIONS.length+' surveyed';
  for(const [i,r] of REGIONS.entries()){
    const b=document.createElement('button'),n=foundInRegion(journal,i).size;
-   b.className='world-tile'+(dive.region===i?' selected':'');b.disabled=!unlockedRegion(journal,i);
+   b.className='world-tile'+(dive.region===i?' selected':'');b.dataset.region=String(i);b.disabled=!unlockedRegion(journal,i);
    b.setAttribute('aria-label',r.name+', '+n+' of '+r.life.length+' discoveries'+(b.disabled?', locked':''));
    b.setAttribute('aria-current',dive.region===i?'location':'false');
-   const top=document.createElement('span'),bottom=document.createElement('span');
-   b.style.setProperty('--tile-accent',r.accent);top.textContent=(i+1).toString().padStart(2,'0')+' · '+r.name;
-   bottom.textContent=b.disabled?'Locked':n===r.life.length?'Survey complete':n+' / '+r.life.length+' discovered';
-   b.append(top,bottom);b.onclick=()=>visit(i);$('worldMap').append(b);
+   const thumb=document.createElement('span'),details=document.createElement('span'),top=document.createElement('strong'),bottom=document.createElement('small');
+   thumb.className='world-thumb';thumb.setAttribute('aria-hidden','true');details.className='world-details';
+   b.style.setProperty('--tile-accent',r.accent);top.textContent=r.name;
+   bottom.textContent=b.disabled?'Locked · complete previous region':n===r.life.length?'Survey complete':n+' / '+r.life.length+' discovered';
+   details.append(top,bottom);
+   b.append(thumb,details);b.onclick=()=>visit(i);$('worldMap').append(b);
  }
 }
 function renderJournal(){
@@ -129,7 +157,7 @@ function renderJournal(){
  $('worldMap').replaceChildren();renderMap();
  $('landmarkObjective').textContent=LANDMARKS[dive.region].description;$('landmarkCount').textContent=mappedLandmarks.size+' / 5 mapped';$('certificate').disabled=journal.size!==totalLife;
  const colors=REGIONS[dive.region].palette;scene.style.setProperty('--water-top',colors[0]);scene.style.setProperty('--water-mid',colors[1]);scene.style.setProperty('--water-bottom',colors[2]);scene.style.setProperty('--sector-accent',REGIONS[dive.region].accent);
- $('worldSubtitle').textContent=REGIONS[dive.region].subtitle;
+ $('worldSubtitle').textContent=REGIONS[dive.region].subtitle;$('panelLocation').textContent=REGIONS[dive.region].name;
  $('missionText').textContent=REGIONS[dive.region].mission;
 
  $('sector').textContent='0'+(dive.region+1)+' / '+REGIONS[dive.region].name.toUpperCase();
@@ -143,7 +171,9 @@ function renderJournal(){
    const name=document.createElement('strong'),note=document.createElement('span');
    name.textContent=found?p.name:'UNSURVEYED';note.textContent=found?p.note:'Use sonar to find this lifeform.';
    li.className=found?'found':'unknown';li.dataset.specimen=String(i);li.style.setProperty('--specimen',p.c);
-   li.append(name,note);if(found){const id=document.createElement('small');id.textContent='SPECIMEN '+String(dive.region*5+i+1).padStart(2,'0');li.append(id);}return li;
+   const thumb=document.createElement('canvas');thumb.className='specimen-thumb';thumb.width=110;thumb.height=110;thumb.setAttribute('aria-hidden','true');
+   const art=thumb.getContext('2d');if(art){art.scale(2,2);if(found){creature(i,27,24,p.c,0,true,dive.region,art);}else{art.strokeStyle='#698b8c';art.setLineDash([2,4]);art.beginPath();art.arc(27,27,16,0,Math.PI*2);art.stroke();art.setLineDash([]);art.fillStyle='#a0b9b9';art.font='bold 22px Barlow,sans-serif';art.textAlign='center';art.fillText('?',27,34);}}
+   li.append(thumb,name,note);if(found){const id=document.createElement('small');id.textContent='SPECIMEN '+String(dive.region*5+i+1).padStart(2,'0');li.append(id);}return li;
  }));
  $('next').disabled=!regionComplete(journal,dive.region);
  $('next').textContent=dive.region===REGIONS.length-1?'Return to Lumen Reef':'Explore '+REGIONS[dive.region+1].name;
@@ -162,7 +192,7 @@ function renderTideChart(){
  $('tidePhase').textContent=live?(Math.abs(tide)<.02?'NEUTRAL':tide>0?'DOWNWARD':'UPWARD'):'OFFLINE';
  $('calibrationInfo').textContent=live?'Validated SDK-derived current · transient, not a vital reading.':mode==='live'||mode==='connecting'?'Calibration / waiting for fresh validated signal. Breathe normally.':'No live signal. No medical measurements.';
 }
-function updateUI(){if(!live){history.clear();clearGesture();}renderExpanded();$('sensorProfile').disabled=['live','connecting'].includes(mode);$('echoPulse').disabled=paused||!['live','practice'].includes(mode)||echoProgress[dive.region]===3;renderTideChart();$('immersiveSignal').textContent=live?'LIVE TIDE':mode==='live'||mode==='connecting'?'SIGNAL WAITING':'CAMERA OFF';$('immersiveStop').hidden=!['live','connecting'].includes(mode); $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
+function updateUI(){scene.dataset.mode=mode;$('headerStop').hidden=!['live','connecting'].includes(mode);$('cockpitSignal').textContent=live?'LIVE':mode==='live'||mode==='connecting'?'WAITING':'OFFLINE';$('cockpitSignal').dataset.live=String(live);$('quickDive').firstElementChild.textContent=mode==='practice'?'Manual dive':mode==='live'||mode==='connecting'?'Switch to manual':'Launch dive';if(!live){history.clear();clearGesture();}renderExpanded();$('sensorProfile').disabled=['live','connecting'].includes(mode);$('echoPulse').disabled=paused||!['live','practice'].includes(mode)||echoProgress[dive.region]===3;renderTideChart();$('immersiveSignal').textContent=live?'LIVE TIDE':mode==='live'||mode==='connecting'?'SIGNAL WAITING':'CAMERA OFF';$('immersiveStop').hidden=!['live','connecting'].includes(mode); $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='connecting'?'CONNECTING CAMERA':mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':['live','connecting'].includes(mode)?'waiting':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
 let receipt=null;
 onFreshnessLost=()=>{receipt?.interrupt(performance.now());showReceipt();};
 function showReceipt(){
@@ -188,8 +218,8 @@ async function stopCamera(){const target=receipt;++requestId;live=false;tide=0;s
 $('camera').onclick=async()=>{if(['live','connecting'].includes(mode))return;if(!$('consent').checked){$('hint').textContent='Please read and enable camera consent first.';return;}if(!token){$('hint').textContent='Local server unavailable.';return;}$('camera').disabled=true;mode='connecting';cameraState='starting';quality='warming';receipt=$('receiptOpt').checked?new LiveReceipt(performance.now()):null;lastStatusAt=-Infinity;showReceipt();const request=++requestId;updateUI();try{const s=await post('start');if(request!==requestId)return;if(!$('consent').checked||s.state==='idle'){await stopCamera();return;}mode='live';cameraState=s.state;canvas.focus();$('hint').textContent='Camera session started. Breathe normally.';$('sceneMsg').textContent='Waiting for live camera signal…';}catch(e){if(request===requestId){mode='standby';$('hint').textContent=e.message;endReceipt('start-failed');if($('sensorProfile').value==='ecosystem')$('hint').textContent+=' Try Chest only.';}}finally{$('camera').disabled=false;showReceipt();updateUI();}};
 $('stop').onclick=async()=>{if(await stopCamera())$('hint').textContent='Camera stopped. Signal buffer cleared.';$('consent').checked=false;};
 $('practice').onclick=async()=>{if(['live','connecting'].includes(mode))await stopCamera();mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Practice mode uses manual steering only. No camera or synthetic biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
-$('quickDive').onclick=()=>{$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
-$('liveSetup').onclick=()=>{$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
+$('quickDive').onclick=()=>{openDeck('mission');$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
+$('liveSetup').onclick=()=>{openDeck('sensors',{scroll:true});$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
 function ping(){
  if(paused||!['practice','live'].includes(mode))return;
  pingAt=performance.now();audio.effect('sonar');
@@ -207,32 +237,32 @@ for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;$('audioToggle').checked=false;void audio.setEnabled(false);if(['live','connecting'].includes(mode))void stopCamera();}});
 addEventListener('pagehide',()=>{if(token&&['live','connecting'].includes(mode))fetch('/api/stop',{method:'POST',headers:{'x-session-token':token},keepalive:true}).catch(()=>{});});
 setInterval(async()=>{if(!['live','connecting'].includes(mode)||polling)return;polling=true;const request=requestId;try{const s=await post('status');if(request!==requestId||!['live','connecting'].includes(mode))return;lastStatusAt=performance.now();if(s.state==='idle'){if(mode==='connecting')return;mode='standby';endReceipt('server-idle');live=false;tide=0;samples=0;quality='off';cameraState='idle';$('consent').checked=false;$('hint').textContent=s.hint;$('lease').textContent='Session ended';}else{cameraState=s.state;quality=s.quality;live=s.live===true&&s.quality==='live'&&Number.isFinite(s.tide)&&s.state==='measuring';tide=live?s.tide*($('invertTide').checked?-1:1):0;receiveExpanded(s,lastStatusAt);history.update({live,tide});samples=Number.isSafeInteger(s.samples)&&s.samples>=0?s.samples:0;const effect=ecosystemState({live,tide,reduced,strength:Number($('strength').value)});receipt?.observe(lastStatusAt,s,effect.flow);showReceipt();$('hint').textContent=s.hint;$('lease').textContent=s.secondsRemaining+'s remaining · SDK '+(s.sdkVersion||'starting');if(!paused&&Date.now()-lastDiscovery>3500)$('sceneMsg').textContent=live?'Your live signal animates the ocean current.':'Live signal not ready. Manual steering remains available.';}}catch{if(request!==requestId)return;live=false;tide=0;samples=0;quality='off';cameraState='idle';receipt?.interrupt(performance.now());showReceipt();$('hint').textContent='Connection lost. Camera lease will expire.';}finally{polling=false;updateUI();}},450);
-function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+function circle(x,y,r,color,target=ctx){target.beginPath();target.arc(x,y,r,0,Math.PI*2);target.fillStyle=color;target.fill();}
 function line(points,color,width){ctx.beginPath();for(let i=0;i<points.length;i++)i?ctx.lineTo(...points[i]):ctx.moveTo(...points[i]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
-function reef(x,y,h,col){ctx.save();ctx.translate(x,y);for(let j=0;j<7;j++){let a=(j-3)*.42;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a)*h*.5,-h*.45,Math.sin(a)*h,-h*(.6+Math.cos(a)*.4));ctx.strokeStyle=col;ctx.lineWidth=3+(j%2)*2;ctx.stroke();circle(Math.sin(a)*h,-h*(.6+Math.cos(a)*.4),3,col);}ctx.restore();}
-function creature(i,x,y,c,t,lit,region){
- ctx.save();ctx.translate(x,y+Math.sin(t+i)*5);ctx.globalAlpha=lit?1:.5;ctx.shadowColor=c;ctx.shadowBlur=lit?18:5;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.lineWidth=1.8;
+function reef(x,y,h,col,target=ctx){target.save();target.translate(x,y);for(let j=0;j<7;j++){let a=(j-3)*.42;target.beginPath();target.moveTo(0,0);target.quadraticCurveTo(Math.sin(a)*h*.5,-h*.45,Math.sin(a)*h,-h*(.6+Math.cos(a)*.4));target.strokeStyle=col;target.lineWidth=3+(j%2)*2;target.stroke();circle(Math.sin(a)*h,-h*(.6+Math.cos(a)*.4),3,col,target);}target.restore();}
+function creature(i,x,y,c,t,lit,region,target=ctx){
+ target.save();target.translate(x,y+Math.sin(t+i)*5);target.globalAlpha=lit?1:.5;target.shadowColor=c;target.shadowBlur=lit?18:5;target.fillStyle=c;target.strokeStyle=c;target.lineWidth=1.8;
  if(i===0){ // jelly: bell and independently swaying fronds
-  ctx.beginPath();ctx.ellipse(0,-2,13,11,0,Math.PI,2*Math.PI);ctx.lineTo(13,3);ctx.quadraticCurveTo(0,9,-13,3);ctx.closePath();ctx.fill();
-  for(let j=-2;j<=2;j++){ctx.beginPath();ctx.moveTo(j*4,5);ctx.bezierCurveTo(j*4+Math.sin(t+j)*7,12,j*4-5,16,j*4+Math.sin(t-j)*5,22);ctx.stroke();}
+  target.beginPath();target.ellipse(0,-2,13,11,0,Math.PI,2*Math.PI);target.lineTo(13,3);target.quadraticCurveTo(0,9,-13,3);target.closePath();target.fill();
+  for(let j=-2;j<=2;j++){target.beginPath();target.moveTo(j*4,5);target.bezierCurveTo(j*4+Math.sin(t+j)*7,12,j*4-5,16,j*4+Math.sin(t-j)*5,22);target.stroke();}
  }else if(i===1){ // manta silhouette
-  ctx.beginPath();ctx.moveTo(-25,0);ctx.quadraticCurveTo(-8,-19,0,-6);ctx.quadraticCurveTo(8,-19,25,0);ctx.quadraticCurveTo(8,15,0,6);ctx.quadraticCurveTo(-8,15,-25,0);ctx.fill();
-  ctx.beginPath();ctx.moveTo(0,6);ctx.quadraticCurveTo(3,19,Math.sin(t)*7,25);ctx.stroke();
+  target.beginPath();target.moveTo(-25,0);target.quadraticCurveTo(-8,-19,0,-6);target.quadraticCurveTo(8,-19,25,0);target.quadraticCurveTo(8,15,0,6);target.quadraticCurveTo(-8,15,-25,0);target.fill();
+  target.beginPath();target.moveTo(0,6);target.quadraticCurveTo(3,19,Math.sin(t)*7,25);target.stroke();
  }else if(i===2){ // coral branches
-  reef(0,13,24,c);
+  reef(0,13,24,c,target);
  }else if(i===3){ // pearl cluster
-  for(let j=0;j<6;j++){let a=j*Math.PI/3;circle(Math.cos(a)*11,Math.sin(a)*8,5,c);}circle(0,0,7,'#f1fff4');
+  for(let j=0;j<6;j++){let a=j*Math.PI/3;circle(Math.cos(a)*11,Math.sin(a)*8,5,c,target);}circle(0,0,7,'#f1fff4',target);
  }else{ // radial bloom
-  for(let j=0;j<9;j++){ctx.save();ctx.rotate(j*Math.PI*2/9+t*.08);ctx.beginPath();ctx.ellipse(8,0,10,3,0,0,Math.PI*2);ctx.fill();ctx.restore();}circle(0,0,6,'#ddffff');
+  for(let j=0;j<9;j++){target.save();target.rotate(j*Math.PI*2/9+t*.08);target.beginPath();target.ellipse(8,0,10,3,0,0,Math.PI*2);target.fill();target.restore();}circle(0,0,6,'#ddffff',target);
  }
  // Each biome gives its specimens a distinct anatomical detail, drawn in the
  // same canvas without shipping external art or using personal signals.
- ctx.globalAlpha=lit?.88:.44;ctx.shadowBlur=0;ctx.lineWidth=1.2;ctx.strokeStyle='#eafff6';ctx.fillStyle='#eafff6';
- if(region===1){for(let j=0;j<4;j++)circle(Math.cos(j*1.57)*8,Math.sin(j*1.57)*4,1.3,'#fff4da');}
- if(region===2){ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(0,-9);ctx.lineTo(9,0);ctx.lineTo(0,9);ctx.closePath();ctx.stroke();}
- if(region===3){ctx.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3;j?ctx.lineTo(Math.cos(a)*7,Math.sin(a)*7):ctx.moveTo(Math.cos(a)*7,Math.sin(a)*7);}ctx.closePath();ctx.stroke();}
- if(region===4){ctx.setLineDash([1,3]);ctx.beginPath();ctx.arc(0,0,13+(i%2)*4,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
- ctx.restore();
+ target.globalAlpha=lit?.88:.44;target.shadowBlur=0;target.lineWidth=1.2;target.strokeStyle='#eafff6';target.fillStyle='#eafff6';
+ if(region===1){for(let j=0;j<4;j++)circle(Math.cos(j*1.57)*8,Math.sin(j*1.57)*4,1.3,'#fff4da',target);}
+ if(region===2){target.beginPath();target.moveTo(-9,0);target.lineTo(0,-9);target.lineTo(9,0);target.lineTo(0,9);target.closePath();target.stroke();}
+ if(region===3){target.beginPath();for(let j=0;j<6;j++){const a=j*Math.PI/3;j?target.lineTo(Math.cos(a)*7,Math.sin(a)*7):target.moveTo(Math.cos(a)*7,Math.sin(a)*7);}target.closePath();target.stroke();}
+ if(region===4){target.setLineDash([1,3]);target.beginPath();target.arc(0,0,13+(i%2)*4,0,Math.PI*2);target.stroke();target.setLineDash([]);}
+ target.restore();
 }
 // Shaded, original submersible sprite: lens, skids, metal hull and beam.
 function paintSubmersible(ctx,x,y,active,t,contrast){
@@ -278,7 +308,7 @@ function draw(now){
  const t=reduced||paused?0:now/1000;
  const effects=ecosystemState({live:live&&mode==='live',tide,reduced,strength:Number($('strength').value)});
  const effectText=effects.source==='live'?(Math.abs(effects.flow)<.02?'Neutral':effects.flow>0?'Downward current':'Upward current'):'Neutral';
- const uiEffects={flowEffect:effectText,lightEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live modulation':'Ambient',creatureEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live sway':'Ambient'};
+ const uiEffects={cockpitCurrent:effectText,flowEffect:effectText,lightEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live modulation':'Ambient',creatureEffect:effects.source==='live'&&!reduced&&effects.flow!==0?'Live sway':'Ambient'};
  for(const [id,value] of Object.entries(uiEffects))if($(id).textContent!==value)$(id).textContent=value;
  const rendered=Boolean($('graphics').checked&&worldRenderer?.render(REGIONS[dive.region].terrain,w,h,{time:t,depth:dive.depth,motion:!reduced&&!paused,flow:effects.flow,illumination:effects.illumination,quality:$('graphicsQuality').value,active}));
  const nextGraphics=rendered?'webgl':'compatibility';
