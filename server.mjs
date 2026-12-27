@@ -6,7 +6,7 @@ import {makeSmartSpectraAdapter} from './sdk-adapter.mjs';
 import {parsePort,keyReady} from './runtime.mjs';
 const port=parsePort(process.env.PORT),host='127.0.0.1',origin='http://'+host+':'+port;
 const camera=new CameraSession(makeSmartSpectraAdapter);
-const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js","/ecosystem.js":"ecosystem.js","/scenery.js":"scenery.js"};
+const allowed={"/":"index.html","/game.js":"game.js","/dive-engine.js":"dive-engine.js","/style.css":"style.css","/journal.js":"journal.js","/ecosystem.js":"ecosystem.js","/scenery.js":"scenery.js","/fonts/barlow-condensed-bold.ttf":"fonts/barlow-condensed-bold.ttf","/fonts/space-grotesk-regular.ttf":"fonts/space-grotesk-regular.ttf"};
 function json(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(JSON.stringify(data));}
 const server=http.createServer(async (req,res)=>{
   if(req.headers.host!==host+':'+port){return json(res,403,{error:'Loopback host required'});}
@@ -27,7 +27,7 @@ const server=http.createServer(async (req,res)=>{
   if(req.method==='GET'&&Object.hasOwn(allowed,url.pathname)){
     try{
       const file=allowed[url.pathname],data=await readFile(fileURLToPath(new URL('./public/'+file,import.meta.url)));
-      res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':'text/css','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(data);
+      res.writeHead(200,{'Content-Type':file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.js')?'application/javascript':file.endsWith('.ttf')?'font/ttf':'text/css','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cross-Origin-Resource-Policy':'same-origin'});res.end(data);
     }catch{json(res,500,{error:'Unable to load local interface'});}return;
   }
   json(res,404,{error:'Not found'});
