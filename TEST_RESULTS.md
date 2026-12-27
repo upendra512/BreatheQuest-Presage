@@ -19,3 +19,8 @@
 ## December 27 release audit
 - [Final 2.0 Actions run](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/51929023935) for commit `fb245d856e5ccc49078ad8cea84e5e2f8d799002`: Windows and Ubuntu both passed all **42 tests**, including the actual SDK decoder with a synthetic packet; Chromium browser job passed. The 25-item exploration and mobile-width regression were exercised with the camera off.
 - A fresh local syntax check passed on December 27. The scratch machine does not contain the vendor SDK package; the local re-run therefore cannot pass its SDK import test, despite the preceding successful official CI run. No live camera validation is implied.
+
+## December 27 — verified live gameplay and visual release
+- [UI and SDK CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/52117683921) at commit `d98c50626062a152d6f90b3f33e4a59002c0f410`: 46 automated tests on Windows and Ubuntu, plus Chromium browser regression. This supersedes the earlier 42-test milestone.
+- Separate real Windows camera recording: consent checked, real SDK 3.5.0 connection, VALIDATED telemetry rising from 0 to 1,818 samples, upward/downward current, live lighting and creature sway, two lifeform discoveries (5/25 to 7/25), reduced motion and high contrast, explicit camera stop and empty counter. No raw camera view or API key is visible in the recording.
+- Demo evidence does not demonstrate every synthetic test failure mode, nor does it establish a medical or wellbeing outcome. [Release and captioned demo](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0).
