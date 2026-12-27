@@ -1,6 +1,10 @@
 # BreatheQuest 2.0 — The Living Tide
 
-New solo entry candidate for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore five sequentially unlocked worlds and collect 25 distinct fictional lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
+Solo entry for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore five sequentially unlocked worlds and collect 25 distinct fictional lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
+
+## Demo and live verification
+
+Recorded on a Windows laptop on December 27, 2026 using the real SmartSpectra SDK 3.5.0. The camera-off state transitions through explicit consent, connection, and validation; the actual in-game live sample count reaches 1,818, the displayed current changes direction, and the journal advances from 5 to 7 discoveries in Midnight Garden. The final camera-stop state shows OFF, no samples, and the clear-buffer message. The recording was edited for length, narration, captions and legibility; no sensor values were recreated. See the [2.0 release](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0) for the demo video.
 
 ## Run free on your own Windows laptop
 
@@ -38,7 +42,7 @@ Only a consenting adult user should test this project. The user must opt in befo
 - Native SmartSpectra SDK 3.5.0 installs and loads.
 - Official SDK protobuf wire-format decoder verified against an explicitly synthetic unit test packet. It is **not live camera evidence**.
 - Node regression tests cover: consent/token, no-key fail closed, signal quality/reset, timestamps, SDK protobuf adapter, exclusive owner, lease expiry, cancellation during startup, SDK error cleanup, manual traversal, validated current and bounds.
-- [Release CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/51929023935): **42/42 tests passed on Windows and Ubuntu**, plus desktop/mobile Chromium regression covering all 25 discoveries, atlas unlocking, accessibility settings and persistence; see TEST_RESULTS.md. No camera or API key in the build environment; actual camera startup and real signal are still unverified.
+- [Latest UI and SDK CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/52117683921): **46 tests passed on Windows and Ubuntu**, plus desktop/mobile Chromium regression covering all 25 discoveries, atlas unlocking, accessibility settings and persistence; see TEST_RESULTS.md. CI does not use a camera or API key; live validation is separately demonstrated in the recorded desktop session.
 - Historical 1.x practice screenshot marked CAMERA OFF / PRACTICE; not current 2.0 or live-camera evidence.
 
 ## Expedition 2.0
@@ -64,6 +68,6 @@ Controls: arrows or W/S, onscreen buttons, adjustable steering speed, sonar text
 The field journal saves only discovered lifeform identifiers in local browser storage, never camera frames, signals or keys. Reset it from the journal panel. Sonar provides text direction to the closest undiscovered lifeform; progress displays the full expedition. Pause stops movement and scanning, not the camera: use Stop camera to end the measurement session. Manual navigation never depends on biometric input.
 
 ## Submission
-Deadline: 28 Dec 2026 13:29 IST. The separate public repository contains source/setup but no API keys, node_modules, or personal data. Publish one DEV post using #presagechallenge and the official template; select Best Game or Interactive Experience and only select Accessibility/Wellbeing if the final implementation warrants that category. One prize maximum. Include genuine live demo and consent/data handling section. No paid hosting needed. Disclose AI-assisted development and verify consent and public demo contents.
+Deadline: 28 Dec 2026 13:29 IST. The separate public repository contains source/setup but no API keys, node_modules, or personal data. The challenge uses a single DEV post with #presagechallenge and the official template. Primary category: Best Game or Interactive Experience; accessibility and wellbeing design is intentionally non-clinical. One prize maximum. Include genuine live demo and consent/data handling section. No paid hosting needed. Disclose AI-assisted development and verify consent and public demo contents.
 
 References: https://dev.to/challenges/presage-2026-12-09 and https://presagetech.com/docs/smartspectra-sdk/nodejs
