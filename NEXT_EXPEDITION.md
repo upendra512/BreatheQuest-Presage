@@ -1,6 +1,6 @@
 # BreatheQuest — Next Expedition (separate development branch)
  
-This branch is a later product iteration, **not evidence for the existing Presage contest submission**. Its optional live features are experimental until a consenting real webcam session validates them. The submitted main branch, earlier contest-polish branch, article and recorded demo are untouched. No paid service, new dependency, external hosting or biometric replay was added.
+This branch is a later product iteration, **not evidence for the existing Presage contest submission**. Its optional live features remain experimental. The user reported that the expanded live mode worked on their laptop; the cockpit redesign does not independently establish fresh signal validity. The submitted main branch, earlier contest-polish branch, article and recorded demo are untouched. No paid service, new dependency, external hosting or biometric replay was added.
 
 ## What we learned from other public entries
 
@@ -16,9 +16,9 @@ These are design observations from the authors' public accounts, not independent
 ## Try the current branch
 
 1. Start camera-free: open `review/BreatheQuest_Practice.html` locally, no key or network. Choose Launch Dive.
-2. Beneath the scene, Echo Cartography displays the three relay colors and depths. Navigate to each requested relay and select Chart next echo. The connected echo map appears in the scene. Repeat across five regions. Enable optional auto-chart to trigger after 1.2 seconds at the correct depth.
-3. Enable Single-input navigation. Choose the highlighted action with the large button or Space when the button or canvas is focused. Change the interval to suit your preference. The highlighted action can move, pulse sonar, pause/resume, advance, chart an echo, stop camera or end switch mode.
-4. For genuine live testing use the local app (see existing README). Default profile is Chest only. Extra signal collection requires selecting Expanded and confirming camera consent before press Connect. Breathe normally; no score is tied to breathing speed, pulse or facial movement.
+2. On the Dive tab, Echo route displays the three relay colors and depths. Navigate to each requested relay and select Chart echo. The connected echo map appears in the scene. Repeat across five regions. Enable optional auto-chart to trigger after 1.2 seconds at the correct depth.
+3. On the Dive tab, select Enable switch scan. Choose the highlighted action with the large button or Space when the button or canvas is focused. Change the interval to suit your preference. The highlighted action can move, pulse sonar, pause/resume, advance, chart an echo, stop camera or end switch mode.
+4. For genuine live testing use the local app (see existing README) and select Sensors or Live camera setup. Default profile is Chest only. Extra signal collection requires selecting Expanded and confirming camera consent before press Connect. Breathe normally; no score is tied to breathing speed, pulse or facial movement.
 
 ## Expanded profile (experimental)
  
@@ -35,5 +35,14 @@ The current in the echo path is only a game effect; no biometric history is kept
 ## Evidence status
 - Unit/protobuf tests: synthetic test messages and pure game rules; not live measurements.
 - Browser tests: camera-free traversal, actual rendered WebGL where available, single-input navigation, all 15 relay positions and optional auto-chart. API fixture test routes simulated responses only within the test browser and does not open a camera, authenticate or generate live evidence.
-- Real webcam: expanded profile has **not** been verified on the user's laptop; no claim that all five signals work on that hardware. The previous submitted chest-trace recording remains separate.
+- Real webcam: user-reported working expanded profile on the previous interface; no independent new camera capture or claim that all five signals work on that hardware. The previous submitted chest-trace recording remains separate.
 - Cost: existing npm dependencies only; browser and testing tools are free; no paid API or billing change.
+
+
+## Cockpit update
+
+- A single persistent ocean viewport, instrument rail, keyboard-accessible Dive / Atlas / Journal / Sensors / Settings tabs, and always-available flight controls replace the stacked dashboard.
+- Five atlas thumbnails are camera-free screenshots from this game's own WebGL worlds. Journal thumbnails use its original creature renderer, with no asset downloads.
+- Active camera sessions can be stopped from the masthead, even outside the Sensors tab; immersive mode retains its separate stop button. Both invoke the existing consent-session stop logic.
+- The offline HTML retains a network-blocking CSP and excludes live API code. It uses the same cockpit and original graphics without authentication or camera access.
+- To update your existing Windows checkout: `git switch next-expedition`, `git pull --ff-only origin next-expedition`, `npm ci`, `npm test`, then start the local server as before. No key needs to be committed or pasted into chat.

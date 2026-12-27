@@ -75,13 +75,16 @@ with sync_playwright() as p:
     assert "Expedition complete" in page.locator("#expeditionStatus").inner_text()
     assert page.locator("#worldCount").inner_text()=="5 / 5 surveyed"
     assert page.locator("#launchCount").inner_text()=="25 / 25"
+    page.locator("#tab-journal").click()
     assert page.locator("#certificate").is_enabled()
     with page.expect_download() as cert:page.locator("#certificate").click()
     assert cert.value.path().read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a"))
     assert page.locator("#worldMap button:disabled").count()==0
+    page.locator("#tab-atlas").click()
     page.locator("#worldMap button").nth(2).click()
     assert "CRYSTAL" in page.locator("#sector").inner_text()
     assert count()==5
+    page.locator("#tab-settings").click()
     page.locator("#contrast").check()
     assert page.locator("body").evaluate("(el) => el.classList.contains('high-contrast')")
     page.locator("#speed").select_option(".5")
@@ -92,11 +95,12 @@ with sync_playwright() as p:
     # Verify reload restores gameplay-only journal and pause stops scanning/movement.
     page.reload()
     wait(lambda:page.locator("#total").inner_text()=="25 / 25")
-    page.get_by_role("button",name="Start expedition").click()
+    page.locator("#quickDive").click()
     page.locator("#pause").click()
     before=depth();page.keyboard.down("ArrowUp");page.wait_for_timeout(200);page.keyboard.up("ArrowUp")
     assert abs(depth()-before)<.01,"paused navigation moved"
     page.locator("#pause").click()
+    page.locator("#tab-journal").click()
     page.locator("#clearJournal").click()
     assert page.locator("#total").inner_text()=="0 / 25"
     page.reload()

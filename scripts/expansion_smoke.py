@@ -33,7 +33,9 @@ with sync_playwright() as p:
             else:raise AssertionError(('depth did not move',target,depth()))
         finally:page.keyboard.up(key)
     for region in range(5):
+        page.locator('#tab-atlas').click()
         page.locator('#worldMap button').nth(region).click()
+        page.locator('#tab-mission').click()
         for relay in range(3):
             tag=page.locator('.echo-target').inner_text()
             target=int(re.search(r'(\d+)%',tag).group(1))
@@ -54,7 +56,9 @@ with sync_playwright() as p:
     assert depth()>before
     page.locator('#switchToggle').click()
     expect(page.locator('#switchDeck')).to_be_hidden()
+    page.locator('#tab-journal').click()
     page.locator('#clearJournal').click()
+    page.locator('#tab-mission').click()
     expect(page.locator('#echoCount')).to_have_text('0 / 5 routes')
     page.locator('#autoEcho').check()
     expect(page.locator('.echo-done')).to_have_count(1,timeout=8000)
@@ -83,6 +87,15 @@ with sync_playwright() as p:
                 route.fulfill(json=data)
             page.route('**/api/**',fixture)
             page.goto('http://127.0.0.1:4191')
+            # Tab navigation is keyboard-accessible and selecting a tab cannot start a camera.
+            page.locator('#tab-mission').focus()
+            page.keyboard.press('ArrowRight')
+            expect(page.locator('#tab-atlas')).to_have_attribute('aria-selected','true')
+            expect(page.locator('#deck-mission')).to_be_hidden()
+            page.keyboard.press('End')
+            expect(page.locator('#deck-settings')).to_be_visible()
+            assert model['start'] is None
+            page.locator('#liveSetup').click()
             page.locator('#sensorProfile').select_option('ecosystem')
             page.locator('#camera').click()
             assert model['start'] is None
@@ -94,10 +107,18 @@ with sync_playwright() as p:
             assert model['start']['x-sensor-profile']=='ecosystem'
             assert model['start']['x-camera-consent']=='yes'
             expect(page.locator('#gestureArm')).to_be_disabled()
+            page.set_viewport_size({'width':390,'height':844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            expect(page.locator('#headerStop')).to_be_visible()
+            page.set_viewport_size({'width':1440,'height':1000})
             model['valid']=False
             expect(page.locator('#rateChannel')).to_have_text('Unavailable')
             expect(page.locator('#pulseChannel')).to_have_text('Unavailable')
-            page.locator('#stop').click()
+            page.locator('#tab-atlas').click()
+            expect(page.locator('#headerStop')).to_be_visible()
+            page.locator('#headerStop').click()
+            expect(page.locator('#headerStop')).to_be_hidden()
+            page.locator('#tab-sensors').click()
             expect(page.locator('#source')).to_have_text('CAMERA OFF')
             expect(page.locator('#sensorProfile')).to_be_enabled()
             assert not model['active']

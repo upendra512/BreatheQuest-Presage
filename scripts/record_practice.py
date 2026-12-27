@@ -44,6 +44,7 @@ with sync_playwright() as p:
     for goal,c in zip([36,25,72,84],range(2,6)):aim(goal,c)
     expect(page.locator("#total")).to_have_text("5 / 25")
     caption("Five discoveries unlock the next region.")
+    page.locator("#focusDive").click()
     page.locator("#next").click()
     expect(page.locator("#sector")).to_contain_text("MIDNIGHT GARDEN")
     expect(page.locator("#worldTransition")).to_be_hidden(timeout=4000)
