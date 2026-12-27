@@ -23,7 +23,7 @@ let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('scenery.js','sceneryModule',scenery)
   +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
-const begin=game.indexOf('async function post(path)'),end=game.indexOf("$('pause').onclick=");
+const begin=game.indexOf('async function post(path)'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
 game=game.slice(0,begin)+`
 $('keyStatus').textContent='Offline review · no setup required';

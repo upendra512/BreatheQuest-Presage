@@ -476,6 +476,16 @@ function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPEC
 $('keyStatus').textContent='Offline review · no setup required';
 $('camera').disabled=true;$('consent').disabled=true;$('liveSetup').disabled=true;
 $('practice').onclick=()=>{mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Manual controls only. No camera or biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
+$('quickDive').onclick=()=>{$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
+$('liveSetup').onclick=()=>{$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
+function ping(){
+ if(paused||!['practice','live'].includes(mode))return;
+ pingAt=performance.now();
+ const n=navigationReadout(dive);
+ $('sceneMsg').textContent=n.state==='complete'?'Sector surveyed. Explore the atlas.':n.direction==='hold'?'Sonar contact — stay at this depth to scan.':'Sonar contact — steer '+n.direction+'.';
+ canvas.focus();
+}
+$('ping').onclick=ping;
 $('pause').onclick=()=>{paused=!paused;pingAt=-Infinity;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused.':'Exploration resumed.';};
 $('restart').onclick=()=>{pingAt=-Infinity;dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
 addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
