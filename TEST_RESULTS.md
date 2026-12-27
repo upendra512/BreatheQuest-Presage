@@ -15,3 +15,7 @@
 - Local dependency-independent suite: 41 passing; added five-region traversal and unlocks, adaptive offset/scale invariance, 1,800-packet bounded buffer, independent visual effects, malformed/invalid input neutrality, reduced motion and manual control priority.
 - Official SDK decoder and desktop/mobile Chromium suite run in the public CI matrix; the real camera and authenticated stream remain unverified until a consenting human runs the application.
 - Browser regression checks 25 discoveries, sequential atlas locks, revisit, completion, local persistence/reset, high contrast, effect strength, speed, pause and mobile layout. The older practice screenshot is historical, not an image of 2.0.
+
+## December 27 release audit
+- [Final 2.0 Actions run](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/51929023935) for commit `fb245d856e5ccc49078ad8cea84e5e2f8d799002`: Windows and Ubuntu both passed all **42 tests**, including the actual SDK decoder with a synthetic packet; Chromium browser job passed. The 25-item exploration and mobile-width regression were exercised with the camera off.
+- A fresh local syntax check passed on December 27. The scratch machine does not contain the vendor SDK package; the local re-run therefore cannot pass its SDK import test, despite the preceding successful official CI run. No live camera validation is implied.

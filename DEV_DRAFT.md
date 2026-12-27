@@ -1,19 +1,35 @@
 # BreatheQuest 2.0: an ocean that moves with you
 
-**Draft only — live camera demonstration pending.**
+> Review draft. Replace the live-demo placeholder only after a genuine consenting webcam recording. Do not publish as a complete entry yet.
 
-A gentle exploration game where the world responds to a consenting player's natural breathing-related chest movement using the Presage SmartSpectra SDK. No breath targets, no medical assessment and no pressure to change breathing. Discover 25 fictional lifeforms across five biomes and complete a field journal, with manual navigation and practice mode available to everyone.
+## What I Built
 
-**Prize categories:** Best Game or Interactive Experience; all entries also considered for the overall awards.
+The ocean in BreatheQuest responds to a player's natural chest movement, not a target breathing rate. Explore five distinct original underwater biomes, discover 25 fictional lifeforms, and complete a persistent field journal. Every discovery is achievable using manual controls alone. No medical claims, no breath holding, no competition over biometric measurements.
 
-**SDK integration:** Pinned SmartSpectra Node SDK 3.5.0; native local camera, chest breathing metric only, validation status, timestamped protobuf measurement packets, rolling adaptive quantile-normalized chest motion mapped to signed visual effects: water currents, light, particles and creature sway. Invalid quality becomes neutral immediately and stale signals become neutral after four seconds. The player retains manual control. Actual SDK import and synthetic protobuf decode regression test verified; live camera evidence remains required.
+## Prize Categories
 
-**Consent and data handling:** Explicit opt-in, camera off by default, exclusive per-tab local session only, no raw camera recording or persistent biometric storage. Up to 72 recent chest-signal values in memory and a normalized game control; cleared on stop. No optional AI Insights; aggregate SDK telemetry disabled. The SDK contacts Presage to authenticate; vendor privacy policy applies. Session expires at two minutes or after ten seconds without page contact. The practice mode uses no camera or synthetic biometric data. This is not a medical device.
+Best Game or Interactive Experience (also eligible for the overall award). Accessibility features support the experience; I am not claiming a clinical or validated wellbeing benefit.
 
-**Demo to record after validation:** Start in camera-off practice; show consent and actual camera start; show validated metric count and a live tide moving the craft; adjust position using manual controls; show real loss/reacquisition handling if it occurs naturally; stop and show cleared input. Do not stage or fabricate sensor values. Include link to public source repository and setup instructions. Disclose AI assistance and review source before submission.
+## Demo
 
-### Expedition 2.0
+[INSERT genuine SmartSpectra webcam demo video after verification; show VALIDATED status, increasing sample counter, ecosystem response, discovery and Stop camera.]
 
-Text sonar guides the player toward undiscovered lifeforms, with a persistent local field journal and an expedition progress bar. The journal stores only discovery identifiers and can be reset; it stores no measurement data. Pause freezes movement and scanning, while Stop camera explicitly releases the measurement session. The live demonstration remains pending and must be recorded with actual SmartSpectra input.
+[Public source and setup](https://github.com/upendra512/BreatheQuest-Presage) · [Release CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/51929023935) · [Test results](https://github.com/upendra512/BreatheQuest-Presage/blob/main/TEST_RESULTS.md).
 
-Five original procedural biomes unlock through discovery: Lumen Reef, Midnight Garden, Crystal Caverns, Lost Sanctuary and Abyssal Kingdom. Every region has its own survey, scenery and five fictional lifeforms. Adjustable steering speed, effect strength, W/S controls, high contrast and reduced motion support different play styles. The ecosystem engine deliberately separates camera-driven aesthetics from exploration rewards. No simulated input is shipped as live evidence.
+To run: install Node.js 20+, clone the repository, run `npm ci`, `npm test`, and `npm start`, then open http://127.0.0.1:4173. Practice mode needs no key. Live mode requires a consenting adult, a working webcam and your own free Presage developer key. The README explains a hidden PowerShell prompt that keeps the key out of source, browser and command arguments.
+
+## How I Used the SmartSpectra SDK
+
+The native Node SDK is pinned to version 3.5.0. After explicit consent, it obtains timestamped chest-motion measurements and validation data. The adapter decodes SDK protobuf packets; a rolling relative quantile scale maps the chest trace to a bounded signed game input. Water displacement, particle drift, creature sway and illumination respond to it. Bad or stale samples produce neutral effects. The manual controls retain priority; the game never rewards a particular breathing pattern.
+
+Five biome maps unlock in order, and completed regions can be revisited. Text sonar, adjustable speed and effect strength, high contrast and reduced motion give control to the player. Ambient graphics in practice mode are never represented as biometric data.
+
+42/42 automated tests passed independently on the Windows and Ubuntu GitHub runners; real Chromium additionally completed all five regions and checked all 25 discoveries, persistence, accessibility settings and the mobile layout. Official decoder compatibility was tested using a synthetic wire packet, not a live sensor. Real authenticated webcam streaming remains a separate acceptance check.
+
+## Consent and Data Handling
+
+Camera off by default; explicit opt-in before any SDK camera request; exclusive per-tab session with revocable consent; two-minute session limit and ten-second page heartbeat. Stop explicitly releases the camera and clears measurements. No app recordings, snapshots, raw signal logs, personal identifiers, analytics or cloud storage. Only the requested chest-motion metric is used. Up to 72 values remain temporarily in memory, along with the normalized game input and sample count. The field journal saves discovered IDs only and can be reset. No optional AI Insights are requested; SDK aggregate telemetry is disabled. SDK authentication contacts Presage and its privacy terms apply. See the [privacy documentation](https://presagetech.com/docs/smartspectra-sdk/telemetry-and-privacy) and [vendor privacy policy](https://presagetech.com/legal/privacy-policy). The game is non-medical.
+
+## What I learned
+
+Human sensing is most useful when it adds expression without becoming a gate to participation. Separating visual response from progression also made deterministic testing possible. The work uses original procedural graphics and AI-assisted coding and documentation, reviewed by the entrant. No paid APIs or hosting were required.
