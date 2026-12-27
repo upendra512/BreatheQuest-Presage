@@ -1,15 +1,14 @@
 # Submission handoff — 27 December 2026
 
-**Code:** ready at 2.0.0. [Release CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/51929023935) passed all three jobs.
+**Submitted on DEV:** [BreatheQuest 2.0 — The Living Tide](https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn).
 
-**Submission gate:** NOT complete until a real consenting webcam session has been recorded and the DEV post has been reviewed. No practice footage, mock signals, generated or reconstructed data may substitute.
+- [x] Public repository and documented free local setup.
+- [x] [Latest UI and SDK CI](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/52117683921) completed all three jobs; 46 tests on each matrix OS, browser regression.
+- [x] Consenting webcam recording verified real SmartSpectra SDK 3.5.0 validation, 1,818 samples, changes to water current and ecosystem, discoveries from 5/25 to 7/25, and camera OFF / cleared buffer.
+- [x] [Public release and 77-second captioned demo](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0) published; MP4 and SRT attached, asset digest matches the local export.
+- [x] DEV official template filled, correct `devchallenge` and `presagechallenge` tags, source and demo links, setup, both requested categories, explicit consent/data explanations and fully AI-generated article disclosure.
+- [x] Published post opened successfully and links and tags verified in the rendered page.
 
-1. Update the Windows checkout with `git pull --ff-only` (or clone from GitHub if new). Run `npm ci`, then `npm test`.
-2. Get the existing free API key from https://physiology.presagetech.com/portal/dashboard. Never send it in chat. Use the secure PowerShell prompt in README. Confirm the key is configured in the local setup panel, not displayed.
-3. Use Windows free built-in screen recorder, recording only the app area (not PowerShell or identifiable camera preview). Start camera after consent, sit naturally, breathe normally, and wait for VALIDATED plus increasing samples. Explore, scan and show an actual tide response. Stop camera and show CAMERA OFF. Maximum two minutes per session, no paid upgrade.
-4. Note only observed behavior; if camera fails, troubleshoot using LIVE_DEMO_CHECKLIST.md. Do not claim unobserved failure modes or health effects.
-5. Upload the recording with a free video host or attach a video accepted by DEV. Check that judges can view it without credentials.
-6. Review DEV_DRAFT.md, replace the demo placeholder and update verification wording only with observations. Follow the [official contest template](https://dev.to/challenges/presage-2026-12-09), tag `presagechallenge`, and publish only one entry after reviewing it.
-7. Verify post opens publicly, video plays, source link works, and required tag is visible.
+Deadline: 28 December 2026, 1:29 PM IST. Published December 27. **Spend ₹0.** No requirement to travel or use paid hosting. Only one award per entry.
 
-Deadline per organizer: 27 December 11:59 PM PT = 28 December 1:29 PM IST. Target tonight. **Spend ₹0.**
+Original pre-submission checklist remains in git history. The recording did not imply medical efficacy and did not capture a raw camera view or expose the API key.
