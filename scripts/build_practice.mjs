@@ -18,12 +18,16 @@ const journal=['loadJournal','saveJournal','clearJournal','foundInRegion','total
 const ecosystem=['ecosystemState','signalState'];
 const scenery=['paintScenery'];
 const world=['createWorldRenderer'];
+const expedition=['LANDMARKS','mapLandmark','landmarkHint','TideHistory'];
+const audio=['OceanAudio'];
 let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('journal.js','journalModule',journal,'const {REGIONS}=diveModule;')
   +bundle('ecosystem.js','ecosystemModule',ecosystem)
   +bundle('scenery.js','sceneryModule',scenery)
   +bundle('world3d.js','worldModule',world)
-  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\n`;
+  +bundle('expedition.js','expeditionModule',expedition)
+  +bundle('ocean-audio.js','audioModule',audio)
+  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\nconst {${expedition}}=expeditionModule;\nconst {${audio}}=audioModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
 const begin=game.indexOf('let receipt=null;'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
@@ -58,7 +62,7 @@ for(const filename of ['barlow-condensed-bold.ttf','space-grotesk-regular.ttf'])
   const data=readFileSync(resolve(root,'public','fonts',filename)).toString('base64');
   css=replaceOnce(css,"url('/fonts/"+filename+"')","url('data:font/ttf;base64,"+data+"')");
 }
-css+=`\n.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}\n`;
+css+=`\n.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}.settings-panel label:has(#handsFree),.tide-chart{display:none!important}\n`;
 html=replaceOnce(html,'<link rel="stylesheet" href="/style.css">','<style>'+css+'</style>');
 const licenseText=['BARLOW-LICENSE.txt','SPACE-GROTESK-LICENSE.txt'].map(name=>read('fonts/'+name)).join('\n\n');
 html=replaceOnce(html,'<script type="module" src="/game.js"></script>','<script type="text/plain" id="font-licenses">'+licenseText+'</script><script>\n'+script+'\n</script>');

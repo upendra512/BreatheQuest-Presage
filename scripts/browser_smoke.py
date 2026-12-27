@@ -53,9 +53,11 @@ try:
         mock.route("**/api/status",status_fixture)
         mock.locator("#camera").click()
         wait(lambda:mock.locator("#quality").inner_text()=="VALIDATED")
+        assert int(mock.locator("#tideChart").get_attribute("data-samples"))>=1
         wait(lambda:int(mock.locator("#receiptChanges").inner_text())>=1)
         wait(lambda:mock.locator("#quality").inner_text()=="REPOSITION")
         wait(lambda:mock.locator("#flowEffect").inner_text()=="Neutral")
+        assert mock.locator("#tideChart").get_attribute("data-samples")=="0"
         mock.locator("#stop").click()
         wait(lambda:mock.locator("#receiptDownload").is_enabled())
         with mock.expect_download() as info:mock.locator("#receiptDownload").click()
@@ -76,6 +78,9 @@ try:
         wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
         wait(lambda:page.locator("#ping").is_enabled())
         page.locator("#ping").click()
+        assert "Reef beacon mapped" in page.locator("#sceneMsg").inner_text()
+        assert page.locator("#landmarkCount").inner_text()=="1 / 5 mapped"
+        page.locator("#ping").click()
         assert "Sonar contact" in page.locator("#sceneMsg").inner_text()
         assert page.locator("#quality").inner_text()=="OFF"
         assert page.locator("#scanProgress").evaluate("el => el.max")==100
@@ -92,6 +97,10 @@ try:
         assert page.locator("#worldMap button").count()==5
         assert page.locator("#worldMap button:disabled").count()==4
         assert page.locator("#flowEffect").inner_text()=="Neutral"
+        page.locator("#immersive").click()
+        assert page.locator("body").evaluate("el=>el.classList.contains('immersive-dive')")
+        page.keyboard.press("Escape")
+        assert not page.locator("body").evaluate("el=>el.classList.contains('immersive-dive')")
         for region, name in enumerate(["LUMEN REEF","MIDNIGHT GARDEN","CRYSTAL CAVERNS","LOST SANCTUARY","ABYSSAL KINGDOM"]):
             assert name in page.locator("#sector").inner_text()
             wait(lambda:count()>=1)
@@ -107,6 +116,9 @@ try:
         wait(lambda:page.locator("#objectiveTitle").inner_text()=="SECTOR SURVEYED")
         assert page.locator("#scanPercent").inner_text()=="100%"
         assert page.locator("#launchCount").inner_text()=="25 / 25"
+        assert page.locator("#certificate").is_enabled()
+        with page.expect_download() as cert:page.locator("#certificate").click()
+        assert cert.value.path().read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a"))
         assert page.locator("#worldMap button:disabled").count()==0
         page.locator("#worldMap button").nth(2).click()
         assert "CRYSTAL" in page.locator("#sector").inner_text()

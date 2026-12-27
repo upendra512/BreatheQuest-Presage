@@ -38,6 +38,7 @@ with sync_playwright() as p:
     for i, name in enumerate(['Lumen Reef','Midnight Garden','Crystal Caverns','Lost Sanctuary','Abyssal Kingdom']):
         page.locator('#worldMap button').nth(i).click()
         expect(page.locator('#sector')).to_contain_text(name.upper())
+        expect(page.locator('#worldTransition')).to_be_hidden(timeout=3000)
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         expect(page.locator('.scene')).to_have_attribute('data-graphics','webgl')
         assert page.locator('#world3d').evaluate("el=>el.getContext('webgl').getError()") == 0
@@ -49,6 +50,9 @@ with sync_playwright() as p:
     page.locator('#quickDive').click()
     page.locator('#focusDive').click()
     expect(page.locator('#focusDive')).to_have_attribute('aria-pressed','true')
+    page.locator('#graphicsQuality').select_option('low')
+    expect(page.locator('.scene')).to_have_attribute('data-graphics','webgl')
+    page.locator('#graphicsQuality').select_option('high')
     page.locator('#graphics').uncheck()
     expect(page.locator('.scene')).to_have_attribute('data-graphics','compatibility')
     expect(page.locator('#rendererState')).to_contain_text('COMPATIBILITY')

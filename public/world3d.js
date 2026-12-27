@@ -80,6 +80,9 @@ export function buildWorldGeometry(terrain){
    tri(tail,[x-direction*r*1.85,y+r*.56,z],[x-direction*r*1.85,y-r*.50,z],col,.1,.45);
   }
  }
+ if(terrain==='reef'){for(let j=0;j<3;j++){const x=4.7+j*.8,z=-17-j*4,y=ground(x,z);tube([x,y,z],[x,y+2.1+j*.35,z],.11,.1,p.stone,7);tube([x,y+2.1+j*.35,z],[x,y+2.45+j*.35,z],.25,.18,p.glow,8,.85);}}
+ if(terrain==='garden'){for(let j=0;j<6;j++){const x=(j-2.5)*2.6,z=-21-Math.abs(j-2)*2, y=ground(x,z);tube([x,y,z],[x,y+3.4,z],.15,.08,p.plant,6,.13,.20);rock(x,y+3.2,z,.43,.55,.43,p.glow);}}
+ if(terrain==='abyss'){for(let j=0;j<7;j++){const x=(j%2?-1:1)*(4.6+j*.68),z=-16-j*4,y=ground(x,z),size=3+random()*2;rock(x,y,z,.8,size,.9,p.stone);tube([x,y+size*.85,z],[x+.1,y+size*1.15,z],.25,.07,p.glow,6,.8);}}
  if(terrain==='cavern'){for(let i=0;i<12;i++){const z=-9-i*3,x=(i%2?-1:1)*(5+i*1.1);rock(x,2.4,z,2.2,2.5,2.7,p.stone);tube([x,3.4,z],[x+.3,.5-random()*1.3,z],.40,.02,p.stone,6);}}
  if(terrain==='ruins'){
   for(const z of [-10,-18,-26])for(const side of [-1,1]){
@@ -89,9 +92,49 @@ export function buildWorldGeometry(terrain){
  }
  return new Float32Array(verts);
 }
+// A shaded original research submersible, generated as an actual 3D mesh.
+export function buildVesselGeometry(){
+ const v=[],gold=[.82,.48,.13],steel=[.18,.26,.31],glass=[.09,.51,.61],brass=[.93,.69,.30],light=[.48,.98,.84];
+ const tri=(a,b,c,color,glow=0)=>{const n=unit(cross(sub(b,a),sub(c,a)));for(const q of [a,b,c])v.push(...q,...n,...color,glow,0);};
+ const quad=(a,b,c,d,color,glow=0)=>{tri(a,b,c,color,glow);tri(a,c,d,color,glow);};
+ function sphere(cx,cy,cz,rx,ry,rz,col,glow=0){
+  const p=(a,b)=>[cx+rx*Math.cos(a)*Math.cos(b),cy+ry*Math.sin(a),cz+rz*Math.cos(a)*Math.sin(b)];
+  for(let j=0;j<12;j++){const a=-Math.PI/2+j*Math.PI/12,b=a+Math.PI/12;for(let i=0;i<24;i++){const t=i*Math.PI/12,u=t+Math.PI/12;
+   // Order produces outward-facing normals; avoid zero-area poles.
+   if(j!==0)tri(p(a,t),p(b,u),p(a,u),col,glow);
+   if(j!==11)tri(p(a,t),p(b,t),p(b,u),col,glow);
+  }}
+ }
+ function cylinder(a,b,r0,r1,col,glow=0){
+  const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(axis[1])>.9?[1,0,0]:[0,1,0])),w=cross(axis,u);
+  const ring=(c,r,i)=>add(c,add(mul(u,Math.cos(i*Math.PI/8)*r),mul(w,Math.sin(i*Math.PI/8)*r)));
+  for(let i=0;i<16;i++){const x=ring(a,r0,i),y=ring(a,r0,i+1),z=ring(b,r1,i+1),q=ring(b,r1,i);quad(x,y,z,q,col,glow);tri(b,q,z,col,glow);}
+ }
+ sphere(0,0,0,1.03,.48,.50,gold);
+ sphere(.25,.04,.39,.44,.37,.18,brass);sphere(.25,.04,.49,.365,.30,.13,glass,.25);
+ sphere(.16,.15,.59,.10,.065,.035,[.75,.98,.97],.65);
+ cylinder([-.78,0,0],[-1.18,0,0],.25,.31,steel);
+ cylinder([-1.18,0,0],[-1.33,0,0],.31,.20,brass);
+ for(const side of [-1,1]){
+  const z=side*.33;
+  cylinder([-.57,-.38,z],[-.46,-.60,z],.055,.055,steel);
+  cylinder([.45,-.35,z],[.54,-.60,z],.055,.055,steel);
+  cylinder([-.75,-.60,z],[.76,-.60,z],.058,.058,brass);
+  sphere(.79,-.12,side*.30,.18,.13,.17,steel);
+  sphere(.92,-.12,side*.30,.085,.09,.09,light,.9);
+ }
+ cylinder([-.15,.39,0],[-.15,.62,0],.16,.13,steel);cylinder([-.15,.62,0],[-.15,.73,0],.025,.025,brass);
+ sphere(-.15,.74,0,.055,.048,.055,light,.8);
+ quad([-1.15,0,0],[-1.39,.37,0],[-.89,.15,0],[-.82,0,0],steel);
+ quad([-1.15,0,0],[-.82,0,0],[-.89,-.15,0],[-1.39,-.37,0],steel);
+ return new Float32Array(v);
+}
 const VS=`precision mediump float;attribute vec3 aPosition,aNormal,aColor;attribute float aGlow,aSway;
-uniform float uAspect,uTime,uDepth,uFlow,uMotion; varying vec3 vColor,vPos,vNormal;varying float vDistance,vGlow;
-void main(){vec3 p=aPosition;p.x+=sin(uTime*.7+p.y*.9+p.z*.26)*aSway*.18*uMotion+uFlow*aSway*.08;
+uniform float uAspect,uTime,uDepth,uFlow,uMotion,uVehicle,uSize; varying vec3 vColor,vPos,vNormal;varying float vDistance,vGlow;
+void main(){vec3 p=aPosition;
+ if(uVehicle>.5){float a=.27+sin(uTime*.7)*.07*uMotion;float c=cos(a),s=sin(a);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);vec3 n=vec3(c*aNormal.x+s*aNormal.z,aNormal.y,-s*aNormal.x+c*aNormal.z);
+ gl_Position=vec4(-.16+p.x*uSize/uAspect,1.-2.*uDepth+p.y*uSize, -.30-p.z*.2,1.);vPos=p;vNormal=n;vColor=aColor;vDistance=.4;vGlow=aGlow;return;}
+ p.x+=sin(uTime*.7+p.y*.9+p.z*.26)*aSway*.18*uMotion+uFlow*aSway*.08;
  float d=7.2-p.z;float y=p.y+(uDepth-.5)*1.8*uMotion;float x=p.x+sin(uTime*.12)*.20*uMotion;
  gl_Position=vec4(x*1.5/uAspect,y*1.5,(1.007*d-.40),d);
  vPos=p;vNormal=aNormal;vColor=aColor;vDistance=d;vGlow=aGlow;}`;
@@ -103,15 +146,15 @@ void main(){vec3 n=normalize(vNormal);float lambert=max(0.,dot(n,normalize(vec3(
 `;
 export function createWorldRenderer(canvas){
  if(!canvas?.getContext)return null;
- let gl,program,buffer,locations={},uniforms={},region='',count=0,ready=false;
+ let gl,program,buffer,vesselBuffer,vesselCount=0,locations={},uniforms={},region='',count=0,ready=false;
  function init(){
   try{
    gl=canvas.getContext('webgl',{alpha:true,antialias:true,powerPreference:'low-power',preserveDrawingBuffer:false});if(!gl){console.warn('BreatheQuest: WebGL unavailable; using compatibility renderer.');return false;}
    function shader(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){const detail=gl.getShaderInfoLog(sh);gl.deleteShader(sh);throw Error('Shader unavailable: '+detail);}return sh;}
    const vs=shader(gl.VERTEX_SHADER,VS),fs=shader(gl.FRAGMENT_SHADER,FS);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Program unavailable: '+gl.getProgramInfoLog(program));
    for(const n of ['aPosition','aNormal','aColor','aGlow','aSway'])locations[n]=gl.getAttribLocation(program,n);
-   for(const n of ['uAspect','uTime','uDepth','uFlow','uMotion','uWater','uLight'])uniforms[n]=gl.getUniformLocation(program,n);
-   buffer=gl.createBuffer();gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);region='';return true;
+   for(const n of ['uAspect','uTime','uDepth','uFlow','uMotion','uWater','uLight','uVehicle','uSize'])uniforms[n]=gl.getUniformLocation(program,n);
+   buffer=gl.createBuffer();vesselBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vesselBuffer);const vessel=buildVesselGeometry();vesselCount=vessel.length/11;gl.bufferData(gl.ARRAY_BUFFER,vessel,gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);region='';return true;
   }catch(e){console.warn('BreatheQuest: WebGL initialization failed:',e?.message||'unknown issue');return false;}
  }
  ready=init();
@@ -119,16 +162,18 @@ export function createWorldRenderer(canvas){
  canvas.addEventListener('webglcontextrestored',()=>{ready=init();});
  if(!ready)return null;
  return {
-  render(terrain,w,h,{time=0,depth=.5,motion=true,flow=0,illumination=1}={}){
+  render(terrain,w,h,{time=0,depth=.5,motion=true,flow=0,illumination=1,quality='auto'}={}){
    if(!ready||w<=0||h<=0)return false;
    try{
-    const scale=Math.min(globalThis.devicePixelRatio||1,1.5),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
+    const scale=quality==='low'?.7:Math.min(globalThis.devicePixelRatio||1,quality==='high'?2:1.5),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
     gl.viewport(0,0,cw,ch);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
     if(region!==terrain){const geometry=buildWorldGeometry(terrain);count=geometry.length/11;gl.bufferData(gl.ARRAY_BUFFER,geometry,gl.STATIC_DRAW);region=terrain;}
-    for(const [name,size,offset] of [['aPosition',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9],['aSway',1,10]]){const loc=locations[name];if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,44,offset*4);}
+    const attributes=()=>{for(const [name,size,offset] of [['aPosition',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9],['aSway',1,10]]){const loc=locations[name];if(loc<0)continue;gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,44,offset*4);}};attributes();
     gl.uniform1f(uniforms.uAspect,cw/ch);gl.uniform1f(uniforms.uTime,motion?time%10000:0);gl.uniform1f(uniforms.uDepth,clamp(Number.isFinite(depth)?depth:.5,0,1));gl.uniform1f(uniforms.uFlow,motion&&Number.isFinite(flow)?clamp(flow,-1,1):0);gl.uniform1f(uniforms.uMotion,motion?1:0);gl.uniform1f(uniforms.uLight,clamp(Number.isFinite(illumination)?illumination:1,0,2));gl.uniform3fv(uniforms.uWater,(palettes[terrain]||palettes.reef).water);
-    gl.drawArrays(gl.TRIANGLES,0,count);return !gl.isContextLost();
+    gl.uniform1f(uniforms.uVehicle,0);gl.drawArrays(gl.TRIANGLES,0,count);
+    gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(uniforms.uVehicle,1);gl.uniform1f(uniforms.uSize,Math.min(.42,(w<500?72:105)/h));gl.bindBuffer(gl.ARRAY_BUFFER,vesselBuffer);attributes();gl.drawArrays(gl.TRIANGLES,0,vesselCount);
+    return !gl.isContextLost();
    }catch(e){ready=false;console.warn('BreatheQuest: WebGL render failed:',e?.message||'unknown issue');return false;}
   }
  };

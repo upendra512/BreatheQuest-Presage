@@ -36,12 +36,12 @@ export function makeDive(region=0){
  if(!Number.isInteger(region)||region<0||region>=REGIONS.length)throw RangeError('Unknown dive region');
  return {region,depth:.5,progress:Array(REGIONS[region].life.length).fill(0),found:new Set(),newFinds:[]};
 }
-export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=true,speed=1,strength=1}){
+export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=true,speed=1,strength=1,handsFree=false}){
  if(!Number.isFinite(dt)||!active)return;
  dt=clamp(dt,0,.05);steer=Number.isFinite(steer)?clamp(steer,-1,1):0;tide=Number.isFinite(tide)?clamp(tide,-1,1):0;
  speed=Number.isFinite(speed)?clamp(speed,.5,1.5):1;strength=Number.isFinite(strength)?clamp(strength,0,1):0;
  // Manual steering always takes precedence; drift is never a prerequisite for scanning.
- const drift=live&&assist&&steer===0?tide*.045*strength:0;
+ const drift=live&&assist&&steer===0?tide*(handsFree?.18:.045)*strength:0;
  dive.depth=clamp(dive.depth+dt*(steer*.32*speed+drift),.13,.87);
  for(const [i,p] of REGIONS[dive.region].life.entries()){
   if(dive.found.has(i))continue;

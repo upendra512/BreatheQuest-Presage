@@ -41,6 +41,9 @@ with sync_playwright() as p:
     wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
     wait(lambda:page.locator("#ping").is_enabled())
     page.locator("#ping").click()
+    assert "Reef beacon mapped" in page.locator("#sceneMsg").inner_text()
+    assert page.locator("#landmarkCount").inner_text()=="1 / 5 mapped"
+    page.locator("#ping").click()
     assert "Sonar contact" in page.locator("#sceneMsg").inner_text()
     def count():return int(page.locator("#discoveries").inner_text().split("/")[0])
     def depth():return float(re.search(r"top:\s*([0-9.]+)",page.locator("#pointer").get_attribute("style")).group(1))
@@ -55,6 +58,10 @@ with sync_playwright() as p:
     assert page.locator("#worldMap button").count()==5
     assert page.locator("#worldMap button:disabled").count()==4
     assert page.locator("#flowEffect").inner_text()=="Neutral"
+    page.locator("#immersive").click()
+    assert page.locator("body").evaluate("el=>el.classList.contains('immersive-dive')")
+    page.keyboard.press("Escape")
+    assert not page.locator("body").evaluate("el=>el.classList.contains('immersive-dive')")
     for region, name in enumerate(["LUMEN REEF","MIDNIGHT GARDEN","CRYSTAL CAVERNS","LOST SANCTUARY","ABYSSAL KINGDOM"]):
         assert name in page.locator("#sector").inner_text()
         wait(lambda:count()>=1)
@@ -68,6 +75,9 @@ with sync_playwright() as p:
     assert "Expedition complete" in page.locator("#expeditionStatus").inner_text()
     assert page.locator("#worldCount").inner_text()=="5 / 5 surveyed"
     assert page.locator("#launchCount").inner_text()=="25 / 25"
+    assert page.locator("#certificate").is_enabled()
+    with page.expect_download() as cert:page.locator("#certificate").click()
+    assert cert.value.path().read_bytes().startswith(bytes.fromhex("89504e470d0a1a0a"))
     assert page.locator("#worldMap button:disabled").count()==0
     page.locator("#worldMap button").nth(2).click()
     assert "CRYSTAL" in page.locator("#sector").inner_text()
