@@ -75,3 +75,13 @@ body:has(.review-banner) .console{height:clamp(530px,calc(100dvh - 121px),945px)
 body:has(#reduced:checked) .discovery-toast,body:has(#reduced:checked) .world-transition{animation:none!important}body:has(#reduced:checked) *{scroll-behavior:auto!important;transition:none!important}
 
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;border:0!important}
+
+/* Recovery instrumentation — a single mission view, not disconnected cards. */
+.mission-select{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin:-4px 0 14px;background:#293d42;border:1px solid #32494f}.mission-select button{border:0;border-bottom:2px solid transparent;min-height:37px;border-radius:0;background:#101e25;font-size:12px;color:#9eb7ba}.mission-select button[aria-pressed=true]{background:#18332f;color:#b7f8df;border-bottom-color:var(--a)}
+.recovery-radar{position:relative;border:1px solid #33534e;background:#081719;margin:13px 0 10px}.recovery-radar canvas{width:100%;display:block;aspect-ratio:5/3}.radar-compass{position:absolute;top:7px;left:50%;color:var(--a);font:700 10px var(--display);transform:translateX(-50%)}
+.recovery-bearing{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-bottom:1px solid var(--line);padding:0 0 10px}.recovery-bearing div{display:flex;flex-direction:column;gap:4px}.recovery-bearing span{font:700 11px var(--display);letter-spacing:.1em;color:var(--muted)}.recovery-bearing strong{font:700 24px var(--display);color:var(--a)}
+.recovery-steps{padding:0;margin:11px 0;list-style:none}.recovery-steps li{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:6px 0;border-bottom:1px solid var(--line);font-size:11px;color:#a9bcba}.recovery-steps li[data-state=active]{color:#f4ddb0}.recovery-steps li[data-state=done]{color:#9aead2}.recovery-steps li b{font:700 12px var(--display);letter-spacing:.045em;white-space:nowrap}
+#recoveryHint{font-size:12px;min-height:40px;color:#cfdfd7}#recoveryReplay{width:100%;margin-top:4px}#pilotReadout{font:700 12px var(--display);color:#f2d79e}
+.steering{flex-wrap:wrap}.steering .helm-button{min-width:40px;justify-content:center;padding:7px 9px;touch-action:none}.steering #restart{min-width:0}.helm-group.actions{flex-wrap:wrap}
+@media(max-width:760px){.helm-group.steering{width:100%;justify-content:space-between}.steering .helm-button{flex:1;min-width:42px}.helm-group.actions{flex:1}.helm-group.actions .helm-button{flex:1}.helm-group.utilities{width:100%}.mission-select{margin-top:0}}
+.recovered-mark{font:700 11px var(--display);letter-spacing:.04em;color:#9ae8ca}.deck-view #recoveryPanel h2{font-size:28px}

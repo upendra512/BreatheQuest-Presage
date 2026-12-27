@@ -1,6 +1,6 @@
 // Single-input scanner for entertainment. It does not assess a medical condition
 // and does not claim suitability as an assistive communication device.
-export const SWITCH_ACTIONS=['Up','Down','Sonar','Pause / resume','Next region','Chart echo','Stop camera','End switch mode'];
+export const SWITCH_ACTIONS=['Up','Down','Sonar','Pause / resume','Next region','Chart echo','Stop camera','End switch mode','Left','Right'];
 export class SwitchScanner{
  constructor(interval=1800){this.setInterval(interval);this.reset();}
  setInterval(ms){this.interval=Number.isFinite(ms)?Math.max(900,Math.min(4000,ms)):1800;}

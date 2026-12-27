@@ -22,7 +22,7 @@
   <div class="scene" data-graphics="pending" data-mode="standby">
    <canvas id="world3d" aria-hidden="true"></canvas><canvas id="ocean" tabindex="0" aria-label="Underwater exploration scene"></canvas>
    <div class="hud"><div class="sector-lockup"><span id="worldSubtitle">Sunlit shallows</span><strong class="sector" id="sector">01 / LUMEN REEF</strong></div><div class="scene-discoveries"><span>CATALOGUED</span><strong id="discoveries">0 / 5 discoveries</strong></div></div>
-   <div class="render-readout"><span id="depthReadout">50% DEPTH</span><span id="rendererState">Preparing renderer</span></div>
+   <div class="render-readout"><span id="depthReadout">50% DEPTH</span><span id="pilotReadout" hidden>BEARING 42</span><span id="rendererState">Preparing renderer</span></div>
    <div class="depth" aria-hidden="true"><span>SHALLOW</span><div class="scale"><b></b><div id="pointer"></div><b></b></div><span>DEEP</span></div>
    <div class="scene-reticle" aria-hidden="true"></div>
    <div id="discoveryToast" class="discovery-toast" aria-hidden="true" hidden><span>NEW DISCOVERY</span><strong id="discoveryName"></strong></div>
@@ -31,24 +31,35 @@
    <div class="immersive-controls"><button id="exitImmersive" class="secondary">Exit view</button><button id="immersiveStop" class="danger" hidden>Stop camera</button><span id="immersiveSignal">CAMERA OFF</span></div>
   </div>
   <div class="helm" aria-label="Submersible controls">
-   <div class="helm-group steering"><span class="helm-label">PILOT</span><button id="up" class="helm-button" aria-label="Swim up"><span aria-hidden="true">↑</span><kbd>W</kbd></button><button id="down" class="helm-button" aria-label="Swim down"><span aria-hidden="true">↓</span><kbd>S</kbd></button><button id="restart" class="helm-button" title="Recenter dive">Recenter</button></div>
+   <div class="helm-group steering"><span class="helm-label">PILOT</span><button id="left" class="helm-button" aria-label="Swim left"><span aria-hidden="true">←</span><kbd>A</kbd></button><button id="up" class="helm-button" aria-label="Swim up"><span aria-hidden="true">↑</span><kbd>W</kbd></button><button id="down" class="helm-button" aria-label="Swim down"><span aria-hidden="true">↓</span><kbd>S</kbd></button><button id="right" class="helm-button" aria-label="Swim right"><span aria-hidden="true">→</span><kbd>D</kbd></button><button id="restart" class="helm-button" title="Recenter dive">Recenter</button></div>
    <div class="helm-group actions"><button class="helm-button sonar-button" id="ping" disabled><span class="sonar-icon" aria-hidden="true"></span>Sonar <kbd>SPACE</kbd></button><button id="echoPulse" class="helm-button accent" disabled><span class="echo-icon" aria-hidden="true"></span>Chart echo</button></div>
    <div class="helm-group utilities"><button id="pause" class="helm-button" aria-pressed="false">Pause exploration</button><button id="focusDive" class="helm-button" aria-pressed="false" title="Hide cockpit sidebar">Focus dive</button><button id="immersive" class="helm-button" aria-pressed="false">Immersive</button></div>
   </div>
   <section class="switch-panel" id="switchPanel" aria-label="Single-switch navigation"><div id="switchDeck" hidden><label class="setting">Scan interval <select id="switchInterval"><option value="1500">1.5 seconds</option><option value="2500" selected>2.5 seconds</option><option value="4000">4 seconds</option></select></label><div id="switchActions" class="switch-actions" aria-label="Scanning actions"></div><button id="switchActivate" class="primary">Activate highlighted action</button><p id="switchHint" role="status">Keyboard or adaptive switch input. Select at your own pace.</p></div></section>
-  <div class="flight-foot"><span>Natural breathing only · manual controls always available</span><span>Local game · not a medical device</span></div>
+  <div class="flight-foot"><span>WASD / arrows · natural breathing · manual controls always available</span><span>Local game · not a medical device</span></div>
  </div>
  <aside class="console" aria-label="Cockpit instrument panel">
   <div class="console-top"><div class="instrument-mark" aria-hidden="true"><span></span><span></span><span></span></div><div><h2 id="deckHeading">Dive control</h2><p id="panelLocation">Lumen Reef</p></div><span class="console-light" aria-hidden="true"></span></div>
   <div class="console-scroll" id="consoleScroll">
    <section id="deck-mission" class="deck-view" role="tabpanel" aria-labelledby="tab-mission">
-    <div class="op-heading"><span class="op-tag">CURRENT OBJECTIVE</span><span id="scanPercent">0%</span></div>
+    <div class="mission-select" aria-label="Expedition mode"><button id="surveyMode" aria-pressed="true">Life survey</button><button id="recoveryToggle" aria-pressed="false">Recovery ops</button></div>
+    <div id="standardMission"><div class="op-heading"><span class="op-tag">CURRENT OBJECTIVE</span><span id="scanPercent">0%</span></div>
     <h2 id="objectiveTitle">Begin your survey</h2><p id="objectiveText">Choose manual controls or connect a live tide.</p>
     <div class="scan-tracker"><label id="scanLabel" for="scanProgress">SCAN PROGRESS</label><progress id="scanProgress" max="100" value="0" aria-label="Nearest lifeform scan progress"></progress></div>
     <p id="missionText" class="sr-only">Catalog the reef nursery.</p><p id="sonar" class="sr-only" aria-label="Sonar navigation">Sonar inactive.</p>
     <section class="expedition-strip" id="landmarkHud"><div><span>LANDMARK</span><strong id="landmarkInfo">Reef beacon · descend to map</strong><small id="landmarkObjective" class="sr-only">Map the nursery beacon with sonar.</small></div><strong id="landmarkCount">0 / 5 mapped</strong></section>
     <section class="echo-panel" aria-label="Echo cartography puzzle"><div class="echo-heading"><div><h2>Echo route</h2></div><strong id="echoCount" class="smallpill">0 / 5 routes</strong></div><div id="echoSequence" class="echo-sequence" aria-label="Required relay order"></div><div id="echoMap" class="echo-map"></div><label class="consent"><input type="checkbox" id="autoEcho"> Auto-chart in range</label><p id="echoHint" role="status">Launch a dive to chart the relay network.</p></section>
 
+    </div>
+    <section id="recoveryPanel" hidden aria-label="Recovery operations">
+       <div class="op-heading"><span class="op-tag">RECOVERY OPERATIONS</span><strong id="recoveryCount">0 / 5</strong></div><h2 id="recoveryTitle">Nursery telemetry</h2>
+       <div class="recovery-radar"><canvas id="recoveryRadar" width="300" height="180" role="img" aria-label="Survey radar, pilot and located contact"></canvas><div class="radar-compass" aria-hidden="true">N</div></div>
+       <div class="recovery-bearing"><div><span>BEARING</span><strong id="recoveryBearing">—</strong></div><div><span>RANGE</span><strong id="recoveryRange">—</strong></div></div>
+       <ol id="recoverySteps" class="recovery-steps"></ol>
+       <div class="scan-tracker"><label for="recoveryProgress" id="recoveryAction">Signal acquisition</label><progress id="recoveryProgress" max="100" value="0"></progress></div>
+       <p id="recoveryHint" role="status">Use W A S D or the helm. Follow the bearing, then pulse sonar to locate the contact.</p>
+       <button id="recoveryReplay" class="secondary" hidden>Replay sortie</button>
+    </section>
     <div class="mission-bottom"><button id="switchToggle" class="secondary" aria-pressed="false">Enable switch scan</button><button id="next" class="primary" disabled>Explore Midnight Garden</button></div>
    </section>
    <section id="deck-atlas" class="deck-view" role="tabpanel" aria-labelledby="tab-atlas" hidden><div class="op-heading"><span class="op-tag">DESCENT ROUTE</span><span id="worldCount">0 / 5 surveyed</span></div><section class="expedition" id="atlas" aria-label="Expedition map"><div id="worldMap" class="world-map"></div></section>
