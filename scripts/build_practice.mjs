@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const read=p=>readFileSync(resolve(root,'public',p),'utf8');
+const read=p=>readFileSync(resolve(root,'public',p),'utf8').replace(/\r\n?/g,'\n');
 function replaceOnce(src,from,to){
   if(!src.includes(from)||src.indexOf(from)!==src.lastIndexOf(from))throw Error('Expected unique source: '+from.slice(0,100));
   return src.replace(from,to);

@@ -5,7 +5,7 @@ import {paintScenery} from '/scenery.js';
 import {LiveReceipt} from '/live-receipt.js';
 const $=id=>document.getElementById(id),canvas=$('ocean'),ctx=canvas.getContext('2d');
 let token='',mode='standby',tide=0,live=false,samples=0,last=performance.now(),polling=false,requestId=0;
-let lastStatusAt=-Infinity,quality='off',cameraState='idle',keyReady=false,highContrast=false;
+let onFreshnessLost=()=>{},lastStatusAt=-Infinity,quality='off',cameraState='idle',keyReady=false,highContrast=false;
 let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
@@ -58,6 +58,7 @@ const specks=Array.from({length:145},(_,i)=>({x:((i*73+13)%173)/173,y:((i*59+21)
 function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);}resize();addEventListener('resize',resize);
 function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
 let receipt=null;
+onFreshnessLost=()=>{receipt?.interrupt(performance.now());showReceipt();};
 function showReceipt(){
  $('receiptPanel').hidden=!receipt;
  $('receiptOpt').disabled=['live','connecting'].includes(mode);
@@ -155,7 +156,7 @@ function updateObjective(active){
 }
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
- if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
+ if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';onFreshnessLost();$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  const m=(keys.has('arrowup')||keys.has('w')?-1:0)+(keys.has('arrowdown')||keys.has('s')?1:0)+steer;
  stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked,speed:Number($('speed').value),strength:Number($('strength').value)});

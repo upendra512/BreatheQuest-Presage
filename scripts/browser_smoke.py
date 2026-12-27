@@ -36,7 +36,7 @@ try:
         page.locator("#consent").uncheck()
         # Synthetic browser integration fixture ONLY. The live adapter remains off.
         # This validates the receipt UX and cannot be presented as live webcam evidence.
-        mock=b.new_page(accept_downloads=True)
+        mock=page
         mock_errors=[];mock.on("pageerror",lambda e:mock_errors.append(str(e)))
         mock.goto("http://127.0.0.1:4191")
         wait(lambda:"not configured" in mock.locator("#keyStatus").inner_text())
@@ -68,7 +68,9 @@ try:
         mock.locator("#receiptClear").click()
         assert not mock.locator("#receiptPanel").is_visible()
         assert not mock_errors,mock_errors
-        mock.close()
+        for endpoint in ("start","stop","status"):mock.unroute("**/api/"+endpoint)
+        mock.reload()
+        wait(lambda:"not configured" in mock.locator("#keyStatus").inner_text())
         print("Synthetic fixture only: optional receipt, validated-to-neutral transition, explicit download and discard passed",flush=True)
         page.locator("#quickDive").click()
         wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
