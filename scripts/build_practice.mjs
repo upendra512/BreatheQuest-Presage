@@ -22,6 +22,7 @@ const expedition=['LANDMARKS','mapLandmark','landmarkHint','TideHistory'];
 const audio=['OceanAudio'];
 const echo=['ECHO_COURSES','echoStatus','echoPulse','ambientChannels','EchoDwell'];
 const access=['SWITCH_ACTIONS','SwitchScanner','SwitchTrial'];
+const recover=['RECOVERY_ROUTES','RECOVERY_BOUNDS','createRecovery','movePilot','recoveryReadout','recoveryPing','stepRecovery','readRecoveries','saveRecoveries'];
 let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('journal.js','journalModule',journal,'const {REGIONS}=diveModule;')
   +bundle('ecosystem.js','ecosystemModule',ecosystem)
@@ -31,7 +32,8 @@ let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('ocean-audio.js','audioModule',audio)
   +bundle('echo-course.js','echoModule',echo)
   +bundle('switch-access.js','switchModule',access)
-  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\nconst {${expedition}}=expeditionModule;\nconst {${audio}}=audioModule;\nconst {${echo}}=echoModule;\nconst {${access}}=switchModule;\n`;
+  +bundle('recovery.js','recoveryModule',recover)
+  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\nconst {${expedition}}=expeditionModule;\nconst {${audio}}=audioModule;\nconst {${echo}}=echoModule;\nconst {${access}}=switchModule;\nconst {${recover}}=recoveryModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
 const begin=game.indexOf('let receipt=null;'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
