@@ -17,11 +17,13 @@ const dive=['REGIONS','makeDive','stepDive','navigationReadout'];
 const journal=['loadJournal','saveJournal','clearJournal','foundInRegion','totalLife','regionComplete','unlockedRegion','nextRegion'];
 const ecosystem=['ecosystemState','signalState'];
 const scenery=['paintScenery'];
+const world=['createWorldRenderer'];
 let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('journal.js','journalModule',journal,'const {REGIONS}=diveModule;')
   +bundle('ecosystem.js','ecosystemModule',ecosystem)
   +bundle('scenery.js','sceneryModule',scenery)
-  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\n`;
+  +bundle('world3d.js','worldModule',world)
+  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
 const begin=game.indexOf('let receipt=null;'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
