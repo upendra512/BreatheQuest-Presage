@@ -5,7 +5,7 @@ import os,re,time,subprocess
 from playwright.sync_api import sync_playwright,expect
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
-    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
+    browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or None,args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-webgl'])
     page=browser.new_page(viewport={'width':1440,'height':1000},reduced_motion='reduce')
     errors=[];network=[]
     page.on('pageerror',lambda e:errors.append(str(e)))

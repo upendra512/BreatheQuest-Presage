@@ -21,7 +21,7 @@ jobs:
       - run: node scripts/build_practice.mjs && git diff --exit-code -- review/BreatheQuest_Practice.html
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,6 +38,9 @@ jobs:
           BREATHEQUEST_VISUAL_DIR: visual-review
       - run: python scripts/practice_smoke.py
       - run: python scripts/browser_smoke.py
+      - run: python scripts/recovery_smoke.py
+        env:
+          BREATHEQUEST_RECOVERY_SCREENSHOT: visual-review/recovery-sortie.png
       - run: python scripts/expansion_smoke.py
         env:
           BREATHEQUEST_EXPANSION_SCREENSHOT: visual-review/echo-course.png

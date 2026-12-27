@@ -46,3 +46,16 @@ The current in the echo path is only a game effect; no biometric history is kept
 - Active camera sessions can be stopped from the masthead, even outside the Sensors tab; immersive mode retains its separate stop button. Both invoke the existing consent-session stop logic.
 - The offline HTML retains a network-blocking CSP and excludes live API code. It uses the same cockpit and original graphics without authentication or camera access.
 - To update your existing Windows checkout: `git switch next-expedition`, `git pull --ff-only origin next-expedition`, `npm ci`, `npm test`, then start the local server as before. No key needs to be committed or pasted into chat.
+
+## Recovery operations and cinematic renderer
+
+The optional **Recovery ops** view in Dive adds five multi-stage sorties. It does not replace the original camera-free or breath-assisted life survey, echo cartography, or region unlocks. Use WASD / arrows or the directional helm (single-input scan also has Left and Right).
+
+1. Follow the bearing/range readout to the first lost instrument, and pulse Sonar (Space when the ocean is focused) once it enters sonar range. Distant pulses do not reveal it.
+2. The contact appears on the radar and in the ocean as an original 3D instrument. Approach it and release movement for one second to recover the data.
+3. Recover three instruments in the indicated sequence, then navigate to the survey dock and hold position for the upload. No time limit, penalty, breath holding, or camera is required. Pilot movement and signal loss cannot fabricate recovery.
+4. Repeat in the remaining four worlds after unlocking them through the existing life survey. Completed sorties receive an Atlas badge. Replay is optional; returning to Life survey preserves in-memory partial sortie state during that page session. The next visit can resume that state; refresh stores only completed sortie IDs. Reset journal also clears recovery completion.
+
+The new underwater lighting and smooth-normal vehicle, specimen and instrument meshes are generated in `world3d.js`. Atlas thumbnails are actual camera-free engine captures. All gameplay is available if WebGL fails. See `GRAPHICS.md` for details.
+
+Browser tests cover the five recovery routes via real keyboard movement, sonar, dwell, dock and journal reset. No user webcam or biometrics are simulated for evidence. The original contest repository branch, article and demo remain untouched.

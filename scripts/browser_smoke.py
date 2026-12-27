@@ -15,7 +15,7 @@ s=subprocess.Popen(["node","server.mjs"],cwd=root,env=env,stdout=subprocess.PIPE
 try:
     print(s.stdout.readline().decode().strip(),flush=True)
     with sync_playwright() as p:
-        b=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--single-process","--no-proxy-server"])
+        b=p.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH") or None,args=["--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--disable-webgl","--single-process","--no-proxy-server"])
         page=b.new_page(viewport={"width":1440,"height":1000})
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto("http://127.0.0.1:4191")
