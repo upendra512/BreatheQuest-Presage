@@ -14,7 +14,7 @@ The renderer is original WebGL 1 geometry with a 2D gameplay/HUD layer. It is a 
 
 `npm ci && npm run check && npm test`. Run `npm start` and open the local URL, or open `review/BreatheQuest_Practice.html` without camera, key or network. Rebuild that file with `node scripts/build_practice.mjs`.
 
-`python scripts/graphics_smoke.py` runs all five scenes in Chromium with actual WebGL and checks fallback/context loss. `python scripts/capture_biomes.py` regenerates the atlas JPEGs from the actual WebGL canvas; rebuild the offline file afterward. The other browser smoke tests intentionally use the compatibility renderer for reliable gameplay timing, and recovery rules have independent unit coverage. These are not GPU frame-rate benchmarks or new webcam observations.
+`python scripts/graphics_smoke.py` runs all five scenes in Chromium with actual WebGL and checks fallback/context loss. `python scripts/capture_biomes.py` regenerates the atlas JPEGs from the actual WebGL canvas; rebuild the offline file afterward. The other browser smoke tests intentionally use the compatibility renderer for reliable gameplay timing, and recovery rules have independent unit coverage. `python scripts/recovery_graphics_smoke.py` checks an actual WebGL sonar contact and instrument drawing with no GPU errors. These are not GPU frame-rate benchmarks or new webcam observations.
 
 The native SmartSpectra session, consent, 2-minute lease, and validated signal path remain unchanged. A new consenting webcam run on the user's Windows hardware is still required before calling this branch's final combination of graphics and live mode independently verified.
 
