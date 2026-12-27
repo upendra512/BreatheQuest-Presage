@@ -1,6 +1,6 @@
 """Optional real browser practice test. pip install playwright; playwright install chromium.
 Set CHROMIUM_PATH to a locally installed Chromium if desired. No key or camera used."""
-import subprocess,os,time,re
+import subprocess,os,time,re,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1]
@@ -34,6 +34,42 @@ try:
         page.locator("#consent").check();page.get_by_role("button",name="Connect live SmartSpectra").click()
         wait(lambda:"PRESAGE_API_KEY" in page.locator("#hint").inner_text())
         page.locator("#consent").uncheck()
+        # Synthetic browser integration fixture ONLY. The live adapter remains off.
+        # This validates the receipt UX and cannot be presented as live webcam evidence.
+        mock=b.new_page(accept_downloads=True)
+        mock_errors=[];mock.on("pageerror",lambda e:mock_errors.append(str(e)))
+        mock.goto("http://127.0.0.1:4191")
+        wait(lambda:"not configured" in mock.locator("#keyStatus").inner_text())
+        mock.locator("#consent").check()
+        mock.locator("#receiptOpt").check()
+        mock.route("**/api/start",lambda route:route.fulfill(json={"state":"measuring"}))
+        mock.route("**/api/stop",lambda route:route.fulfill(json={"state":"idle"}))
+        observed=[0]
+        def status_fixture(route):
+            observed[0]+=1
+            i=observed[0]
+            ready=i<=4
+            route.fulfill(json={"live":ready,"tide":.5 if i%2 else -.5,"samples":i*10,"quality":"live" if ready else "reposition","state":"measuring","hint":"Synthetic UI test fixture","secondsRemaining":100,"sdkVersion":"TEST"})
+        mock.route("**/api/status",status_fixture)
+        mock.locator("#camera").click()
+        wait(lambda:mock.locator("#quality").inner_text()=="VALIDATED")
+        wait(lambda:int(mock.locator("#receiptChanges").inner_text())>=1)
+        wait(lambda:mock.locator("#quality").inner_text()=="REPOSITION")
+        wait(lambda:mock.locator("#flowEffect").inner_text()=="Neutral")
+        mock.locator("#stop").click()
+        wait(lambda:mock.locator("#receiptDownload").is_enabled())
+        with mock.expect_download() as info:mock.locator("#receiptDownload").click()
+        report=json.loads(info.value.path().read_text())
+        assert report["source"].startswith("local UI observation")
+        assert report["completed"] and report["endReason"]=="stop-confirmed"
+        assert report["validatedPolls"]>=1 and report["renderedCurrentChangesObserved"]>=1
+        assert report["neutralFallbackTransitionsObserved"]==1
+        assert not {"token","tide","sdkVersion","hint"}.intersection(report)
+        mock.locator("#receiptClear").click()
+        assert not mock.locator("#receiptPanel").is_visible()
+        assert not mock_errors,mock_errors
+        mock.close()
+        print("Synthetic fixture only: optional receipt, validated-to-neutral transition, explicit download and discard passed",flush=True)
         page.locator("#quickDive").click()
         wait(lambda:page.locator("#mode").inner_text()=="PRACTICE")
         wait(lambda:page.locator("#ping").is_enabled())

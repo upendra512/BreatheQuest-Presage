@@ -20,6 +20,8 @@
 @media(max-width:1080px){.mission-deck{grid-template-columns:1fr auto;gap:9px}.scan-tracker{grid-row:2;grid-column:1/-1}.sonar-button{grid-row:1;grid-column:2}}
 @media(max-width:520px){.launch-actions{gap:6px}.launch-actions button{min-width:0;flex:1;padding:8px;font-size:14px}.mission-deck{padding:10px;gap:7px}.mission-radar{gap:7px}.mission-radar>span{flex-basis:31px;height:31px;font-size:22px}.mission-radar h2{font-size:16px}.mission-radar p{font-size:10px}.sonar-button{font-size:12px;padding:6px}.dive-legend{font-size:9px;letter-spacing:0}.sonar-button span{display:none}}
 
+[hidden]{display:none!important}.receipt-panel{padding:14px;border:1px solid #315360;border-radius:12px;background:#10202d;margin:12px 0}.receipt-panel h3{font-family:Barlow,sans-serif;letter-spacing:.08em;color:#93ffea;font-size:1rem;margin:0 0 7px}.receipt-panel p{margin:8px 0}.receipt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.receipt-grid>div{background:#0b1622;border:1px solid #314350;border-radius:7px;padding:8px;min-width:0}.receipt-grid span{display:block;font-size:.72rem;color:#b5c7d7}.receipt-grid strong{font-size:1.1rem;color:#a8f4e4;font-variant-numeric:tabular-nums}.receipt-panel button{width:100%;margin-top:6px}.receipt-panel .small-note{font-size:.72rem}.receipt-opt{font-size:.78rem!important}
+
 .review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}
 </style></head>
 <body><main class="shell" id="top">
@@ -418,9 +420,10 @@ const {paintScenery}=sceneryModule;
 
 
 
+
 const $=id=>document.getElementById(id),canvas=$('ocean'),ctx=canvas.getContext('2d');
 let token='',mode='standby',tide=0,live=false,samples=0,last=performance.now(),polling=false,requestId=0;
-let quality='off',cameraState='idle',keyReady=false,highContrast=false;
+let lastStatusAt=-Infinity,quality='off',cameraState='idle',keyReady=false,highContrast=false;
 let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
@@ -472,6 +475,23 @@ $('clearJournal').onclick=()=>{pingAt=-Infinity;journal.clear();clearJournal(sto
 const specks=Array.from({length:145},(_,i)=>({x:((i*73+13)%173)/173,y:((i*59+21)%163)/163,r:1+(i%5)*.25}));
 function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);}resize();addEventListener('resize',resize);
 function updateUI(){ $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
+let receipt=null;
+function showReceipt(){
+ $('receiptPanel').hidden=!receipt;
+ $('receiptOpt').disabled=['live','connecting'].includes(mode);
+ if(!receipt)return;
+ const r=receipt.report(performance.now());
+ $('receiptStatus').textContent=!r.completed?'Observing this session locally':r.validatedPolls?'Session ended · '+r.endReason.replaceAll('-',' '):'No validated live signal observed · '+r.endReason.replaceAll('-',' ');
+ $('receiptSamples').textContent=String(r.acceptedSampleCountLastObserved);
+ $('receiptLive').textContent=r.observedValidatedSeconds.toFixed(1)+'s';
+ $('receiptChanges').textContent=String(r.renderedCurrentChangesObserved);
+ $('receiptFallbacks').textContent=String(r.neutralFallbackTransitionsObserved);
+ $('receiptDownload').disabled=!r.completed;
+ $('receiptClear').disabled=!r.completed;
+}
+function endReceipt(reason,target=receipt){if(target&&target===receipt){target.finish(performance.now(),reason);showReceipt();}}
+$('receiptClear').onclick=()=>{if(receipt?.end){receipt=null;showReceipt();}};
+$('receiptDownload').onclick=()=>{if(!receipt?.end)return;const blob=new Blob([JSON.stringify(receipt.report(performance.now()),null,2)+'\n'],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='breathequest-live-observation.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 
 $('keyStatus').textContent='Offline review · no setup required';
 $('camera').disabled=true;$('consent').disabled=true;$('liveSetup').disabled=true;
@@ -547,6 +567,7 @@ function updateObjective(active){
 }
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
+ if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  const m=(keys.has('arrowup')||keys.has('w')?-1:0)+(keys.has('arrowdown')||keys.has('s')?1:0)+steer;
  stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked,speed:Number($('speed').value),strength:Number($('strength').value)});

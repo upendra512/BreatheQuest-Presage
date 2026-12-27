@@ -28,6 +28,7 @@ with sync_playwright() as p:
     assert page.locator("#consent").is_disabled()
     assert page.locator("#stop").is_disabled()
     assert not page.locator("#camera").is_visible()
+    assert page.locator("#receiptPanel").count()==0 and page.locator("#receiptOpt").count()==0
     page.evaluate("document.fonts.ready")
     assert page.evaluate("document.fonts.check('700 24px Barlow')")
     assert page.evaluate("document.fonts.check('400 14px Space')")

@@ -40,6 +40,10 @@ html=replaceOnce(html,'<title>BreatheQuest — The Living Tide</title>','<title>
 html=replaceOnce(html,'<section class="launch"','<div class="review-banner" role="note"><strong>CAMERA-FREE REVIEW BUILD</strong><span>All five worlds and 25 discoveries. No camera, key, installation or live signal. <a href="https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn">See the submitted live-mode demonstration.</a></span></div><section class="launch"');
 html=replaceOnce(html,'Survey five worlds. Discover 25 lifeforms. Let your natural breathing shape the tide, or explore using manual controls.','Survey five worlds and discover 25 lifeforms using manual controls. The original live-camera version uses SmartSpectra; this separate review build does not.');
 html=replaceOnce(html,'Play without camera','Start expedition');
+html=html.replace(/<label class="consent receipt-opt">.*?<\/label>/,'');
+html=html.replace(/<section class="receipt-panel".*?<\/section>/,'');
+if(html.includes('receiptOpt')||html.includes('receiptPanel'))throw Error('Live summary remained in offline markup');
+
 html=replaceOnce(html,'No camera access requested.','Offline practice only. Use W / S or the arrow controls, then release near a lifeform to scan.');
 html=replaceOnce(html,'<span>Signal telemetry</span>','<span>Signal telemetry · disabled</span>');
 html=replaceOnce(html,'<summary>Consent &amp; data handling</summary>','<summary>Offline data handling</summary>');
