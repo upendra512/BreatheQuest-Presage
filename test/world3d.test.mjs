@@ -7,7 +7,7 @@ test('five distinct, bounded, deterministic 3D worlds use finite triangle geomet
  for(const region of regions){
   const vertices=buildWorldGeometry(region);
   assert.equal(vertices.length%33,0);
-  assert.ok(vertices.length>30000&&vertices.length<600000,region+' size '+vertices.length);
+  assert.ok(vertices.length>30000&&vertices.length<700000,region+' size '+vertices.length);
   assert.ok(vertices.every(Number.isFinite));
   assert.deepEqual(vertices,buildWorldGeometry(region));
   signatures.add(vertices.slice(-33).join(','));

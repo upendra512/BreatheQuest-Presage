@@ -1,7 +1,7 @@
 // Original geometry and WebGL water renderer. No files, network or third-party
 // runtime. This visual layer is optional: gameplay and consent stay in game.js.
 const palettes={
- reef:{water:[.035,.20,.26],stone:[.21,.39,.39],sand:[.44,.43,.29],plant:[.15,.53,.39],glow:[.24,.91,.73]},
+ reef:{water:[.035,.20,.26],stone:[.18,.34,.38],sand:[.37,.42,.37],plant:[.15,.53,.39],glow:[.24,.91,.73]},
  garden:{water:[.09,.09,.24],stone:[.25,.25,.40],sand:[.22,.24,.35],plant:[.43,.19,.58],glow:[.78,.48,1]},
  cavern:{water:[.025,.16,.28],stone:[.17,.32,.46],sand:[.23,.36,.45],plant:[.19,.59,.80],glow:[.35,.85,1]},
  ruins:{water:[.055,.19,.22],stone:[.36,.42,.35],sand:[.45,.43,.30],plant:[.14,.47,.35],glow:[.95,.66,.31]},
@@ -24,25 +24,27 @@ export function buildWorldGeometry(terrain){
   for(let i=0;i<sides;i++){const q=shade(col,.10);quad(ring(a,r0,i),ring(a,r0,i+1),ring(b,r1,i+1),ring(b,r1,i),q,e,s);tri(b,ring(b,r1,i),ring(b,r1,i+1),q,e,s);}
  }
  function rock(x,y,z,sx,sy,sz,col){
-  const ring=[];for(let i=0;i<8;i++){const a=i*Math.PI/4,r=.86+random()*.25;ring.push([x+Math.cos(a)*sx*r,y+sy*(.15+random()*.17),z+Math.sin(a)*sz*r]);}
-  const top=[x+sx*(random()-.5)*.5,y+sy,z+sz*(random()-.5)*.5],base=[x,y-sy*.18,z];
-  for(let i=0;i<8;i++){const j=(i+1)%8;tri(top,ring[i],ring[j],shade(col,.43));tri(base,ring[j],ring[i],shade(col,.22));}
+  const rings=[],sides=9,levels=[[-.13,.82],[.15,1],[.48,.82],[.78,.61],[.94,.34]];
+  const skewX=(random()-.5)*sx*.55,skewZ=(random()-.5)*sz*.55;
+  for(const [height,radius] of levels){const ring=[];for(let i=0;i<sides;i++){const a=i*2*Math.PI/sides,r=radius*(.73+random()*.43);ring.push([x+Math.cos(a)*sx*r+skewX*height,y+sy*(height+(random()-.5)*.09),z+Math.sin(a)*sz*r+skewZ*height]);}rings.push(ring);}
+  for(let r=0;r<rings.length-1;r++)for(let i=0;i<sides;i++){const j=(i+1)%sides;quad(rings[r][i],rings[r+1][i],rings[r+1][j],rings[r][j],shade(col,.24));}
+  const top=[x+skewX,y+sy*(.98+random()*.08),z+skewZ];for(let i=0;i<sides;i++)tri(top,rings.at(-1)[i],rings.at(-1)[(i+1)%sides],shade(col,.22));
  }
  const ground=(x,z)=>-4.5+.36*Math.sin(x*.58+z*.23)+.25*Math.cos(z*.71)+.20*Math.sin(x*.97-z*.64);
  // Continuous seabed, true depth-testing and distant ridges. A clear central
  // corridor protects the 2-D discovery markers.
- for(let z=-47;z<4;z+=2.5)for(let x=-28;x<28;x+=2.5){
-  const a=[x,ground(x,z),z],b=[x,ground(x,z+2.5),z+2.5],c=[x+2.5,ground(x+2.5,z+2.5),z+2.5],d=[x+2.5,ground(x+2.5,z),z];
-  quad(a,b,c,d,shade(p.sand,.23));
+ for(let z=-47;z<4;z+=1.8)for(let x=-28;x<28;x+=1.8){
+  const a=[x,ground(x,z),z],b=[x,ground(x,z+1.8),z+1.8],c=[x+1.8,ground(x+1.8,z+1.8),z+1.8],d=[x+1.8,ground(x+1.8,z),z];
+  quad(a,b,c,d,shade(p.sand,.12));
  }
- for(let i=0;i<66;i++){
+ for(let i=0;i<45;i++){
   const z=-3-random()*42,x=(random()-.5)*44,edge=Math.abs(x)/(Math.abs(z)+8),size=.32+random()*1.5;
-  rock(x,ground(x,z)-.22,z,size*(1+random()),size*(edge>.48?1.9: .75),size,shade(p.stone,.45));
+  rock(x,ground(x,z)-.22,z,size*(1+random()*.7),size*(edge>.48?1.5: .70),size,shade(p.stone,.26));
  }
  // Massive side structures frame the view; the central swim lane remains open.
  for(const side of [-1,1])for(let i=0;i<7;i++){
   const z=-6-i*5.2,x=side*(6.5+i*2.7),y=ground(x,z);
-  rock(x,y-1,z,3.2+i*.2,4.0+random()*3.0,3.5,shade(p.stone,.38));
+  rock(x,y-1,z,2.3+i*.20,3.3+random()*3.2,3.6,shade(p.stone,.24));
  }
  const branching=(x,z,scale,color)=>{
   const y=ground(x,z),root=[x,y,z],mid=[x+.07*scale,y+scale*.58,z],tip=[x-.12*scale,y+scale,z];
@@ -53,13 +55,30 @@ export function buildWorldGeometry(terrain){
   const y=ground(x,z),a=[x,y,z],b=[x+.18*scale,y+scale*.83,z+.05*scale],tip=[b[0]+.08*scale,y+scale,z+.07*scale];
   tube(a,b,scale*.13,scale*.16,mix(p.plant,p.glow,.25),5,.20);tube(b,tip,scale*.16,.006,p.glow,5,.67);
  };
- for(let i=0;i<82;i++){
-  const z=-4-random()*35,x=(random()-.5)*(18+Math.abs(z)*.72),s=.45+random()*1.5,y=ground(x,z);
+ for(let i=0;i<75;i++){
+  const z=-4-random()*35,x=(random()-.5)*(18+Math.abs(z)*.72),s=.70+random()*1.55,y=ground(x,z);
   if(terrain==='cavern'){for(let j=0;j<3;j++)crystal(x+(random()-.5)*.7,z+(random()-.5)*.7,s*(.55+random()*.65));}
   else if(terrain==='abyss'){if(i%4===0){tube([x,y,z],[x+.12,y+s,z],s*.23,s*.14,p.stone,8);tube([x+.12,y+s,z],[x+.16,y+s+.13,z],s*.14,s*.18,p.glow,8,.75);}else branching(x,z,s*.8,mix(p.plant,p.glow,.25));}
   else if(terrain==='garden'){tube([x,y,z],[x+s*.13,y+s,z],s*.045,s*.027,p.plant,6,.2,.45);rock(x+s*.13,y+s,z,s*.17,s*.22,s*.17,mix(p.glow,p.plant,.1));for(let j=0;j<3;j++)tube([x+s*.13,y+s,z],[x+Math.cos(j*2.1)*s*.28,y+s*.98,z+Math.sin(j*2.1)*s*.28],s*.06,.014,p.glow,5,.75,.3);}
   else if(i%3===0){for(let j=0;j<3;j++){const dx=(j-1)*.20,tip=[x+dx+s*.18,y+s*(.72+j*.2),z+dx],base=[x+dx,y,z+dx];tube(base,tip,.069,.025,p.plant,5,0,1);const leaf=[tip[0]+s*.27,tip[1]-.16,tip[2]+.13];tri(base,tip,leaf,shade(p.plant),.02,1);}}
   else branching(x,z,s,terrain==='reef'?[[.72,.30,.23],[.75,.48,.26],p.plant,[.35,.43,.65]][i%4]:p.plant);
+ }
+ // Tall, varied foreground silhouettes give the horizon real framing.
+ for(const side of [-1,1])for(let k=0;k<5;k++){
+  const z=-3.8-k*2.2,x=side*(3.8+k*.7),size=1.7+random()*.9;
+  if(terrain==='cavern'){crystal(x,z,size*1.3);crystal(x+.4*side,z+.5,size*.75);}
+  else if(terrain==='garden'||terrain==='abyss'){branching(x,z,size,mix(p.plant,p.glow,.32));}
+  else branching(x,z,size,terrain==='reef'?[[.76,.33,.24],[.87,.57,.28],[.19,.55,.48],[.39,.43,.68],[.61,.31,.46]][k]:p.plant);
+ }
+ // Shoals consist of actual small triangular meshes behind the interactive
+ // specimens. They are decorative geometry, never synthetic sensor data.
+ for(let group=0;group<4;group++){
+  const center=[(group%2?1:-1)*(3+group*.8),.22+(group%3)*1.15,-12-group*6];
+  for(let i=0;i<13;i++){const x=center[0]+(random()-.5)*5.5,y=center[1]+(random()-.5)*1.25,z=center[2]+(random()-.5)*4.2,r=.09+random()*.08,col=mix(p.stone,p.glow,.52),direction=group%2?1:-1;
+   const nose=[x+direction*r*1.6,y,z],tail=[x-direction*r,y,z],upper=[x,y+r*.5,z],lower=[x,y-r*.40,z],side=[x,y,z+r*.28];
+   tri(nose,upper,side,col,.18,.25);tri(upper,tail,side,col,.18,.25);tri(tail,lower,side,col,.12,.25);tri(lower,nose,side,col,.12,.25);
+   tri(tail,[x-direction*r*1.85,y+r*.56,z],[x-direction*r*1.85,y-r*.50,z],col,.1,.45);
+  }
  }
  if(terrain==='cavern'){for(let i=0;i<12;i++){const z=-9-i*3,x=(i%2?-1:1)*(5+i*1.1);rock(x,2.4,z,2.2,2.5,2.7,p.stone);tube([x,3.4,z],[x+.3,.5-random()*1.3,z],.40,.02,p.stone,6);}}
  if(terrain==='ruins'){
@@ -77,10 +96,10 @@ void main(){vec3 p=aPosition;p.x+=sin(uTime*.7+p.y*.9+p.z*.26)*aSway*.18*uMotion
  gl_Position=vec4(x*1.5/uAspect,y*1.5,(1.007*d-.40),d);
  vPos=p;vNormal=aNormal;vColor=aColor;vDistance=d;vGlow=aGlow;}`;
 const FS=`precision mediump float;varying vec3 vColor,vPos,vNormal;varying float vDistance,vGlow;uniform vec3 uWater;uniform float uTime,uLight;
-void main(){vec3 n=normalize(vNormal);float lambert=max(0.,dot(n,normalize(vec3(-.38,.85,.28))));
+void main(){vec3 n=normalize(vNormal);float lambert=max(0.,dot(n,normalize(vec3(-.38,.85,.28))));float rim=pow(1.-abs(n.z),2.);
  float wave=sin(vPos.x*2.1+vPos.z*.9+uTime*.54)*sin(vPos.x*1.36-vPos.z*1.8-uTime*.36);
- float caustic=pow(max(0.,wave),4.)*.20;vec3 surface=vColor*(.48+lambert*.72+caustic*uLight)+vColor*vGlow*.85;
- float fog=1.-exp(-vDistance*.050);vec3 color=mix(surface,uWater*vec3(1.05,1.1,1.15),fog*.91);gl_FragColor=vec4(color,1.);}
+ float caustic=pow(max(0.,wave),3.)*.29;vec3 surface=vColor*(.40+lambert*.76+caustic*uLight)+vColor*vGlow*.92+uWater*rim*.16;
+ float fog=1.-exp(-vDistance*.055);vec3 color=mix(pow(max(surface,vec3(0.)),vec3(.90)),uWater*vec3(1.08,1.17,1.25),fog*.92);gl_FragColor=vec4(color,1.);}
 `;
 export function createWorldRenderer(canvas){
  if(!canvas?.getContext)return null;

@@ -30,6 +30,25 @@ with sync_playwright() as p:
     expect(page.locator('#focusDive')).to_have_attribute('aria-pressed','true')
     expect(page.locator('body')).to_have_class('focus-dive')
     if os.getenv('BREATHEQUEST_VISUAL_DIR'):page.screenshot(path=str(directory/'focus-dive.png'))
+    # Graphics-only fixture: unlock all biomes via the journal in this isolated
+    # test browser. Full real progression is tested separately in practice_smoke.
+    page.evaluate("localStorage.setItem('breathequest.journal.v1',JSON.stringify(Array.from({length:25},(_,i)=>Math.floor(i/5)+':'+i%5)))")
+    page.reload()
+    expect(page.locator('.scene')).to_have_attribute('data-graphics','webgl',timeout=15000)
+    for i, name in enumerate(['Lumen Reef','Midnight Garden','Crystal Caverns','Lost Sanctuary','Abyssal Kingdom']):
+        page.locator('#worldMap button').nth(i).click()
+        expect(page.locator('#sector')).to_contain_text(name.upper())
+        page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
+        expect(page.locator('.scene')).to_have_attribute('data-graphics','webgl')
+        assert page.locator('#world3d').evaluate("el=>el.getContext('webgl').getError()") == 0
+        if os.getenv('BREATHEQUEST_VISUAL_DIR'):
+            page.locator('.scene').screenshot(path=str(directory/f'biome-{i+1}.png'))
+        print('Verified WebGL biome:',name,flush=True)
+    page.locator('#clearJournal').click()
+    expect(page.locator('#total')).to_have_text('0 / 25')
+    page.locator('#quickDive').click()
+    page.locator('#focusDive').click()
+    expect(page.locator('#focusDive')).to_have_attribute('aria-pressed','true')
     page.locator('#graphics').uncheck()
     expect(page.locator('.scene')).to_have_attribute('data-graphics','compatibility')
     expect(page.locator('#rendererState')).to_contain_text('COMPATIBILITY')
@@ -49,5 +68,5 @@ with sync_playwright() as p:
     if os.getenv('BREATHEQUEST_VISUAL_DIR'):page.screenshot(path=str(directory/'mobile.png'))
     assert not requests,requests
     assert not errors,errors
-    print('WebGL rendered, focus dive, manual 2D fallback, reduced motion, context loss, mobile viewport, no API requests: PASS')
+    print('WebGL rendered for all five biomes, focus dive, manual 2D fallback, reduced motion, context loss, mobile viewport, no API requests: PASS')
     browser.close()
