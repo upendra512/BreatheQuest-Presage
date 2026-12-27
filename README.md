@@ -2,6 +2,21 @@
 
 Solo entry for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore five sequentially unlocked worlds and collect 25 distinct fictional lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
 
+## Judge review — 77 seconds
+
+[Published DEV entry](https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn) · [Watch/download captioned live demo](https://github.com/upendra512/BreatheQuest-Presage/releases/download/v2.0.0/BreatheQuest_Live_Demo.mp4) · [Release and subtitles](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0)
+
+| Video time | Observable evidence |
+|---|---|
+| 0:00–0:13 | Expedition atlas and journal; camera off |
+| 0:13–0:24 | Explicit consent followed by connection and validation |
+| 0:24–0:44 | VALIDATED live sample counter and changing current, lighting and creature movement |
+| 0:44–1:01 | Midnight Garden exploration, sonar and journal progress from 5 to 7 lifeforms |
+| 1:01–1:07 | Reduced-motion and high-contrast options |
+| 1:07–1:17 | Explicit camera stop, cleared session and manual play remains available |
+
+**Why optional sensing matters:** the chest-motion signal changes several ecosystem effects and can assist navigation, but a person is never required to achieve a target breathing rate or provide camera access to complete the game. The [live recording](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0) proves actual sensing; the [automated test results](TEST_RESULTS.md) establish camera-free progression, bounded signal handling, consent and cleanup independently. Neither is a medical or wellness outcome study.
+
 ## Demo and live verification
 
 Recorded on a Windows laptop on December 27, 2026 using the real SmartSpectra SDK 3.5.0. The camera-off state transitions through explicit consent, connection, and validation; the actual in-game live sample count reaches 1,818, the displayed current changes direction, and the journal advances from 5 to 7 discoveries in Midnight Garden. The final camera-stop state shows OFF, no samples, and the clear-buffer message. The recording was edited for length, narration, captions and legibility; no sensor values were recreated. See the [2.0 release](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0) for the demo video.
