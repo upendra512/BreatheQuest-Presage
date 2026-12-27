@@ -1,0 +1,24 @@
+name: Camera-free reviewer build
+on:
+  push:
+    branches: [camera-free-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node scripts/build_practice.mjs
+      - run: git diff --exit-code -- review/BreatheQuest_Practice.html
+      - run: node --test test/dive-engine.test.mjs test/ecosystem.test.mjs test/journal.test.mjs
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/practice_smoke.py
