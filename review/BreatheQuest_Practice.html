@@ -68,22 +68,30 @@ body:has(#reduced:checked) .discovery-toast{animation:none}
 body:has(#reduced:checked) .launch:before,body:has(#reduced:checked) .world-transition{animation:none}
 .high-contrast .landmark-hud,.high-contrast .immersive-controls span{background:black;color:white;border-color:white}
 
-.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}.settings-panel label:has(#handsFree),.tide-chart{display:none!important}
+/* Post-contest: acoustic map and optional single-input deck. */
+.echo-panel,.switch-panel{padding:14px 16px;margin:10px 0;border:1px solid #36505a;border-radius:8px;background:linear-gradient(135deg,#122731,#0a161f);min-width:0}
+.echo-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}.echo-heading h2{font:700 23px/1 var(--display);text-transform:uppercase;color:#ebf8f7;margin:0 0 5px}.echo-heading p,.echo-actions p{font-size:12px;color:#aac3cf;margin:0;line-height:1.5}.echo-heading button{width:auto;flex:none}
+.echo-sequence,.echo-map,.switch-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.echo-sequence span,.echo-map span,.switch-actions span{font-size:12px;min-width:0;overflow-wrap:anywhere;background:#0a1823;border:1px solid #34505b;padding:9px;color:#b8cbd5;border-radius:3px}.echo-sequence .echo-next,.echo-map .echo-target,.switch-actions .selected{color:#fff3cd;background:#443b29;border:2px solid #f5cc74;font-weight:700}.echo-done{color:#8decc7!important;border-color:#33816c!important}.echo-actions{display:grid;grid-template-columns:minmax(145px,auto) 1fr;align-items:center;gap:10px}.switch-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.switch-panel button,.echo-panel button{min-height:42px}.channel-list{display:grid;gap:4px}.channel-list>div{display:grid;grid-template-columns:1.2fr 1fr;gap:7px;font-size:11px;padding:5px 0;border-bottom:1px solid #34505b}.channel-list strong{color:#9df0d7;text-align:right;overflow-wrap:anywhere}.expanded-panel{border-top:1px solid #34505b;margin-top:12px;padding-top:9px}.expanded-panel h4{font:700 16px var(--display);margin:0 0 4px}.expanded-panel button{margin-top:8px}.expanded-panel p{font-size:11px;color:#bfd7dc;line-height:1.5}.sensor-profile select{max-width:55%}.immersive-dive .echo-panel,.immersive-dive .switch-panel{display:none}.high-contrast .echo-next,.high-contrast .echo-target,.high-contrast .switch-actions .selected{background:black;color:white;border-color:white}
+@media(max-width:520px){.echo-heading{align-items:flex-start;flex-wrap:wrap;gap:7px}.echo-actions{grid-template-columns:1fr}.echo-panel,.switch-panel{padding:11px}.switch-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.review-banner{border:1px solid #3c6671;background:#142d38;color:#d4f9f4;padding:12px 16px;border-radius:10px;display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;margin-top:14px;font-size:.82rem}.review-banner strong{color:var(--a);letter-spacing:.06em}.review-banner a{color:var(--a);text-decoration:underline}.control .consent,#camera,#stop,#liveSetup,.settings-panel label:has(#assist),.settings-panel label:has(#strength){display:none!important}.mode-actions{display:block!important}.mode-actions #practice{width:100%;background:#58e6d0;color:#071923;font-weight:700}.monitor .meter{opacity:.4}.sensor-profile,#expandedPanel{display:none!important}.settings-panel label:has(#handsFree),.settings-panel label:has(#invertTide),.tide-chart{display:none!important}
 </style></head>
 <body><main class="shell" id="top">
 <header class="masthead"><a class="brand" href="#top" aria-label="BreatheQuest home"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><div><h1>BREATHE<span>QUEST</span></h1><p>THE LIVING TIDE</p></div></a><nav aria-label="Game navigation"><a href="#dive">Dive</a><a href="#atlas">Atlas</a><a href="#field-journal">Journal</a><a href="#settings">Settings</a></nav><div id="source" class="status" role="status">CAMERA OFF</div></header>
 <div class="review-banner" role="note"><strong>CAMERA-FREE REVIEW BUILD</strong><span>All five worlds and 25 discoveries. No camera, key, installation or live signal. <a href="https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn">See the submitted live-mode demonstration.</a></span></div><section class="launch" aria-label="Expedition overview"><div><div class="eyebrow">A DEEP SEA EXPEDITION</div><h2>THE OCEAN <br><em>MOVES WITH YOU.</em></h2><p>Survey five worlds and discover 25 lifeforms using manual controls. The original live-camera version uses SmartSpectra; this separate review build does not.</p><div class="launch-actions"><button id="quickDive" class="primary">LAUNCH DIVE <span aria-hidden="true">→</span></button><button id="liveSetup" class="secondary">SET UP LIVE TIDE</button></div></div><div class="launch-stat"><span>EXPEDITION</span><strong id="launchCount">00 / 25</strong><small>Lifeforms catalogued</small></div></section>
 <section class="layout" id="dive" aria-label="Dive deck">
 <div class="world"><div class="scene" data-graphics="pending"><div class="immersive-controls"><button id="exitImmersive" class="secondary">EXIT VIEW</button><button id="immersiveStop" class="secondary" hidden>STOP CAMERA</button><span id="immersiveSignal">CAMERA OFF</span></div><canvas id="world3d" aria-hidden="true"></canvas><canvas id="ocean" tabindex="0" aria-label="Underwater exploration scene"></canvas><div class="hud"><div class="sector" id="sector">01 / LUMEN REEF</div><span id="discoveries">0 / 5 discoveries</span></div><div class="render-readout"><span id="rendererState">Preparing renderer</span><span id="depthReadout">50% depth</span></div><div class="depth"><span>SHALLOW</span><div class="scale"><div id="pointer"></div></div><span>DEEP</span></div><div class="mission"><span id="worldSubtitle">Sunlit shallows</span><p id="missionText">Catalog the reef nursery.</p></div><div id="discoveryToast" class="discovery-toast" aria-hidden="true" hidden><span>SPECIMEN CATALOGUED</span><strong id="discoveryName"></strong></div><div class="landmark-hud" id="landmarkHud"><span>EXPEDITION LANDMARK</span><strong id="landmarkInfo">Reef beacon · descend to map</strong></div><div id="worldTransition" class="world-transition" hidden aria-hidden="true"><strong id="worldTransitionName"></strong></div><div class="scenefoot"><span id="sceneMsg" role="status">Choose a mode to begin your dive.</span><div class="smallpill" id="mode">STANDBY</div></div><div class="dive-legend" aria-hidden="true">W / S <span>·</span> MOVE &nbsp; / &nbsp; SPACE: SONAR &nbsp; / &nbsp; RELEASE TO SCAN</div></div>
-<section class="mission-deck" aria-label="Survey objective"><div class="mission-radar"><span aria-hidden="true">◎</span><div><h2 id="objectiveTitle">Begin your survey</h2><p id="objectiveText">Choose manual controls or connect a live tide.</p></div></div><div class="scan-tracker"><span id="scanLabel">SCAN PROGRESS</span><progress id="scanProgress" max="100" value="0" aria-label="Nearest lifeform scan progress"></progress><strong id="scanPercent">0%</strong></div><div class="mission-actions"><button class="secondary sonar-button" id="ping" disabled>SONAR PULSE <span aria-hidden="true">◎</span></button><button class="secondary" id="immersive" aria-pressed="false">IMMERSIVE</button><button class="secondary focus-button" id="focusDive" aria-pressed="false" title="Expand the dive deck">FOCUS DIVE</button></div></section><div class="expedition-strip"><div><span>LANDMARK SURVEY</span><strong id="landmarkObjective">Map the nursery beacon with sonar.</strong></div><span id="landmarkCount" class="smallpill">0 / 5 mapped</span></div><section class="expedition" id="atlas" aria-label="Expedition map"><div class="expedition-head"><h2>Expedition atlas</h2><span id="worldCount" class="smallpill">0 / 5 surveyed</span></div><div id="worldMap" class="world-map"></div></section>
+<section class="mission-deck" aria-label="Survey objective"><div class="mission-radar"><span aria-hidden="true">◎</span><div><h2 id="objectiveTitle">Begin your survey</h2><p id="objectiveText">Choose manual controls or connect a live tide.</p></div></div><div class="scan-tracker"><span id="scanLabel">SCAN PROGRESS</span><progress id="scanProgress" max="100" value="0" aria-label="Nearest lifeform scan progress"></progress><strong id="scanPercent">0%</strong></div><div class="mission-actions"><button class="secondary sonar-button" id="ping" disabled>SONAR PULSE <span aria-hidden="true">◎</span></button><button class="secondary" id="immersive" aria-pressed="false">IMMERSIVE</button><button class="secondary focus-button" id="focusDive" aria-pressed="false" title="Expand the dive deck">FOCUS DIVE</button></div></section><div class="expedition-strip"><div><span>LANDMARK SURVEY</span><strong id="landmarkObjective">Map the nursery beacon with sonar.</strong></div><span id="landmarkCount" class="smallpill">0 / 5 mapped</span></div><section class="echo-panel" aria-label="Echo cartography puzzle"><div class="echo-heading"><div><h2>Echo cartography</h2><p>Reconstruct the acoustic map by visiting three relay depths in the displayed order.</p></div><strong id="echoCount" class="smallpill">0 / 5 routes</strong></div><div id="echoSequence" class="echo-sequence" aria-label="Required relay order"></div><div id="echoMap" class="echo-map"></div><label class="consent"><input type="checkbox" id="autoEcho"> Auto-chart when near a correct relay for 1.2 seconds (optional).</label><div class="echo-actions"><button id="echoPulse" class="primary" disabled>Chart next echo</button><p id="echoHint" role="status">Launch a dive to chart the relay network.</p></div></section>
+<section class="switch-panel" id="switchPanel" aria-label="Single-switch navigation"><div class="echo-heading"><div><h2>Single-input navigation</h2><p>Use one large button or Space while focused on the dive to choose a rotating action.</p></div><button id="switchToggle" class="secondary" aria-pressed="false">Enable switch scan</button></div><div id="switchDeck" hidden><label class="setting">Scan interval <select id="switchInterval"><option value="1500">1.5 seconds</option><option value="2500" selected>2.5 seconds</option><option value="4000">4 seconds</option></select></label><div id="switchActions" class="switch-actions" aria-label="Scanning actions"></div><button id="switchActivate" class="primary">Activate highlighted action</button><p id="switchHint" role="status">Keyboard or adaptive switch input. Select at your own pace.</p></div></section>
+<section class="expedition" id="atlas" aria-label="Expedition map"><div class="expedition-head"><h2>Expedition atlas</h2><span id="worldCount" class="smallpill">0 / 5 surveyed</span></div><div id="worldMap" class="world-map"></div></section>
 </div>
 <aside class="console" aria-label="Dive controls"><div class="console-head"><h2>Dive console</h2><span class="console-light" aria-hidden="true"></span></div>
-<section class="control"><h3><span>Input mode</span></h3><div class="setup-guide"><strong id="keyStatus">Checking local setup…</strong></div><label class="consent"><input id="consent" type="checkbox"> I consent to a camera session. Signal is used for gameplay only.</label><button id="camera" class="primary">Connect live SmartSpectra <span aria-hidden="true">↗</span></button><div class="mode-actions"><button id="practice" class="secondary">Start expedition</button><button id="stop" class="secondary" disabled>Stop camera &amp; clear signal</button></div><p id="hint" role="status" aria-live="polite">Offline practice only. Use W / S or the arrow controls, then release near a lifeform to scan.</p></section>
-<section class="monitor"><h3><span>Signal telemetry · disabled</span></h3><div class="telemetry"><div><span>Signal input</span><strong id="quality">OFF</strong></div><div><span>Live samples</span><strong id="samples">—</strong></div></div><div class="tide-chart"><div><span>Normalized live tide</span><strong id="tidePhase">OFFLINE</strong></div><canvas id="tideChart" width="270" height="70" aria-label="Transient validated normalized current history" role="img"></canvas><p id="calibrationInfo" class="small-note">No live signal. No medical measurements.</p></div><div class="meter" aria-label="Current direction"><div id="meter"></div></div><span id="lease" class="micro">No active session</span><div class="effects"><h4>Living ecosystem</h4><div><span>Water current</span><strong id="flowEffect">Neutral</strong></div><div><span>Reef lighting</span><strong id="lightEffect">Ambient</strong></div><div><span>Creature motion</span><strong id="creatureEffect">Ambient</strong></div></div></section>
+<section class="control"><h3><span>Input mode</span></h3><div class="setup-guide"><strong id="keyStatus">Checking local setup…</strong></div><label class="consent"><input id="consent" type="checkbox"> I consent to a camera session. Signal is used for gameplay only.</label><label class="setting sensor-profile">Camera sensor profile <select id="sensorProfile"><option value="chest" selected>Chest only · default</option><option value="ecosystem">Expanded · experimental</option></select></label><p class="small-note sensor-profile">Expanded also requests breathing rate, pulse, blinking and talking. Try chest only if your camera or device key fails. No extra camera or mic is used.</p><button id="camera" class="primary">Connect live SmartSpectra <span aria-hidden="true">↗</span></button><div class="mode-actions"><button id="practice" class="secondary">Start expedition</button><button id="stop" class="secondary" disabled>Stop camera &amp; clear signal</button></div><p id="hint" role="status" aria-live="polite">Offline practice only. Use W / S or the arrow controls, then release near a lifeform to scan.</p></section>
+<section class="monitor"><h3><span>Signal telemetry · disabled</span></h3><div class="telemetry"><div><span>Signal input</span><strong id="quality">OFF</strong></div><div><span>Live samples</span><strong id="samples">—</strong></div></div><div class="tide-chart"><div><span>Normalized live tide</span><strong id="tidePhase">OFFLINE</strong></div><canvas id="tideChart" width="270" height="70" aria-label="Transient validated normalized current history" role="img"></canvas><p id="calibrationInfo" class="small-note">No live signal. No medical measurements.</p></div><div class="meter" aria-label="Current direction"><div id="meter"></div></div><span id="lease" class="micro">No active session</span><div class="effects"><h4>Living ecosystem</h4><div><span>Water current</span><strong id="flowEffect">Neutral</strong></div><div><span>Reef lighting</span><strong id="lightEffect">Ambient</strong></div><div><span>Creature motion</span><strong id="creatureEffect">Ambient</strong></div></div><div class="expanded-panel" id="expandedPanel" hidden><h4>Extended ecosystem</h4><div class="channel-list"><div><span>Breathing rate · ripple texture</span><strong id="rateChannel">Unavailable</strong></div><div><span>Pulse · ocean glow</span><strong id="pulseChannel">Unavailable</strong></div><div><span>Talking · suspend camera assist</span><strong id="talkChannel">Unavailable</strong></div><div><span>Blink · optional switch</span><strong id="blinkChannel">Unavailable</strong></div></div><p class="small-note">No raw vital numbers are stored or displayed. Missing signals are neutral.</p><button id="gestureTrial" class="secondary" disabled>Test blink switch (24 s)</button><p id="gestureStatus" role="status">Camera switch is experimental. Keyboard switch is always available.</p><button id="gestureArm" class="secondary" disabled aria-pressed="false">Enable tested camera switch</button></div></section>
 <section class="controls"><h3><span>Navigation</span></h3><p id="sonar" aria-label="Sonar navigation">Sonar inactive.</p><div class="arrows"><button id="up" aria-label="Swim up">↑</button><button id="down" aria-label="Swim down">↓</button><button id="restart">Recenter reef</button></div><button id="pause" class="secondary" aria-pressed="false">Pause exploration</button><p class="small-note">Use ↑/↓ or W/S to steer, Space to pulse sonar. Release near a lifeform to scan. Natural breathing only.</p></section>
 </aside></section>
 <section class="lower-deck"><section class="journal-panel" id="field-journal"><div class="journal-head"><div><h2>Field journal</h2><p>Survey log · current region</p></div><strong id="total">0 / 25</strong></div><progress id="expeditionProgress" max="25" value="0" aria-label="Expedition discoveries"></progress><p id="expeditionStatus" role="status">Discover the reef lifeforms to complete the expedition.</p><ul id="journal" aria-live="polite"></ul><div class="journal-actions"><button id="next" class="primary" disabled>Explore Midnight Garden</button><button id="clearJournal" class="secondary">Reset journal</button><button id="certificate" class="secondary" disabled>Download expedition card</button></div></section>
-<section class="settings-panel" id="settings"><h2>Settings</h2><label class="consent"><input type="checkbox" id="assist" checked> Live current assist</label><label class="setting">Steering speed <select id="speed"><option value=".5">Gentle</option><option value="1" selected>Standard</option><option value="1.5">Fast</option></select></label><label class="setting">Live effect strength <select id="strength"><option value="0">Off</option><option value=".5">Gentle</option><option value="1" selected>Full</option></select></label><label class="consent"><input type="checkbox" id="graphics" checked> 3D scenery (WebGL)</label><label class="setting">Rendering quality <select id="graphicsQuality"><option value="auto" selected>Balanced</option><option value="high">High</option><option value="low">Low power</option></select></label><label class="consent"><input type="checkbox" id="handsFree"> Stronger live steering (optional)</label><label class="consent"><input type="checkbox" id="audioToggle"> Ocean audio &amp; sonar (optional)</label><label class="consent"><input type="checkbox" id="reduced"> Reduced motion</label><label class="consent"><input type="checkbox" id="contrast"> High contrast</label><details><summary>Offline data handling</summary><p>This preview never requests a camera, connects to the SmartSpectra SDK, or sends measurements. The journal stores discovery identifiers in browser storage only, where supported. Reset journal clears those identifiers.</p></details></section></section>
+<section class="settings-panel" id="settings"><h2>Settings</h2><label class="consent"><input type="checkbox" id="assist" checked> Live current assist</label><label class="setting">Steering speed <select id="speed"><option value=".5">Gentle</option><option value="1" selected>Standard</option><option value="1.5">Fast</option></select></label><label class="setting">Live effect strength <select id="strength"><option value="0">Off</option><option value=".5">Gentle</option><option value="1" selected>Full</option></select></label><label class="consent"><input type="checkbox" id="graphics" checked> 3D scenery (WebGL)</label><label class="setting">Rendering quality <select id="graphicsQuality"><option value="auto" selected>Balanced</option><option value="high">High</option><option value="low">Low power</option></select></label><label class="consent"><input type="checkbox" id="invertTide"> Reverse live current direction</label><label class="consent"><input type="checkbox" id="handsFree"> Stronger live steering (optional)</label><label class="consent"><input type="checkbox" id="audioToggle"> Ocean audio &amp; sonar (optional)</label><label class="consent"><input type="checkbox" id="reduced"> Reduced motion</label><label class="consent"><input type="checkbox" id="contrast"> High contrast</label><details><summary>Offline data handling</summary><p>This preview never requests a camera, connects to the SmartSpectra SDK, or sends measurements. The journal stores discovery identifiers in browser storage only, where supported. Reset journal clears those identifiers.</p></details></section></section>
 <footer><span>Offline camera-free practice · Separate from the submitted live build</span><span>No live signal or biometric data</span></footer></main><script type="text/plain" id="font-licenses">Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -705,6 +713,82 @@ class OceanAudio {
 
 return {OceanAudio};
 })();
+const echoModule=(()=>{
+
+// Original optional navigation puzzle: reconstruct a three-note acoustic map by
+// visiting relay depths in the indicated order. No time limit or physiological target.
+const tones=['Pearl','Indigo','Amber'];
+const depths=[[.31,.68,.51],[.65,.23,.46],[.75,.39,.56],[.36,.72,.54],[.79,.52,.28]];
+const sequences=[[2,0,1],[1,2,0],[0,2,1],[2,1,0],[1,0,2]];
+const ECHO_COURSES=depths.map((d,i)=>({nodes:d.map((depth,j)=>({depth,tone:tones[j]})),order:sequences[i]}));
+function echoStatus(region,progress=0){
+ const course=ECHO_COURSES[region];if(!course)return null;
+ const index=Math.min(3,Math.max(0,Number.isInteger(progress)?progress:0));
+ return {mapped:course.order.slice(0,index).map(i=>course.nodes[i]),sequence:course.order.map(i=>course.nodes[i].tone),nodes:course.nodes,index,target:course.nodes[course.order[index]]??null,complete:index===3};
+}
+function echoPulse(region,progress,depth,active){
+ const info=echoStatus(region,progress);
+ if(!active||!info||info.complete||!Number.isFinite(depth))return {progress,changed:false};
+ const correct=Math.abs(depth-info.target.depth)<=.055;
+ return {progress:correct?info.index+1:info.index,changed:correct};
+}
+// Non-medical, visual-only modulation. Missing/disabled/reduced channels stay neutral.
+function ambientChannels(expanded,enabled=true,reduced=false){
+ const bounded=(x,lo,hi)=>Number.isFinite(x)?Math.max(lo,Math.min(hi,x)):null;
+ return {texture:enabled&&!reduced?bounded(expanded?.rateTexture,.06,1):null,tempo:enabled&&!reduced?bounded(expanded?.pulseTempo,.35,2.5):null};
+}
+
+// Optional dwell interaction is based solely on vessel position. A keyboard,
+// switch input or a live current can reach every relay.
+class EchoDwell{
+ constructor(){this.reset();}
+ reset(){this.key=null;this.elapsed=0;}
+ step(region,progress,depth,dt,enabled){
+  const e=echoStatus(region,progress),key=region+':'+progress;
+  if(!enabled||!e?.target||!Number.isFinite(depth)||!Number.isFinite(dt)||Math.abs(depth-e.target.depth)>.045){this.reset();return false;}
+  if(this.key!==key){this.reset();this.key=key;}
+  this.elapsed+=Math.max(0,Math.min(.05,dt));
+  if(this.elapsed<1.2)return false;this.reset();return true;
+ }
+}
+
+return {ECHO_COURSES,echoStatus,echoPulse,ambientChannels,EchoDwell};
+})();
+const switchModule=(()=>{
+
+// Single-input scanner for entertainment. It does not assess a medical condition
+// and does not claim suitability as an assistive communication device.
+const SWITCH_ACTIONS=['Up','Down','Sonar','Pause / resume','Next region','Chart echo','Stop camera','End switch mode'];
+class SwitchScanner{
+ constructor(interval=1800){this.setInterval(interval);this.reset();}
+ setInterval(ms){this.interval=Number.isFinite(ms)?Math.max(900,Math.min(4000,ms)):1800;}
+ reset(now=0){this.start=now;this.index=0;}
+ tick(now){
+  if(!Number.isFinite(now)||now<this.start)return this.index;
+  const steps=Math.floor((now-this.start)/this.interval);
+  if(steps){this.index=(this.index+steps)%SWITCH_ACTIONS.length;this.start+=steps*this.interval;}return this.index;
+ }
+}
+// Deliberate validation of the optional camera switch. Each 4-second stage
+// alternates rest and prompt. No biometric samples or events are retained afterward.
+class SwitchTrial{
+ constructor(now){this.start=now;this.hits=new Set();this.unintended=0;this.last=null;this.failed=false;}
+ state(now){
+  const stage=Math.max(0,Math.floor((now-this.start)/4000)),done=stage>=6;
+  return {done,prompt:!done&&stage%2===1,hits:this.hits.size,unintended:this.unintended,passed:done&&!this.failed&&this.hits.size===3&&this.unintended===0,stage};
+ }
+ observe(now,id,ready){
+  const state=this.state(now);if(state.done)return;
+  if(!ready){this.failed=true;return;}
+  if(!Number.isSafeInteger(id)||id===this.last)return;
+  this.last=id;
+  if(!state.prompt||this.hits.has(state.stage))this.unintended++;
+  else this.hits.add(state.stage);
+ }
+}
+
+return {SWITCH_ACTIONS,SwitchScanner,SwitchTrial};
+})();
 const {REGIONS,makeDive,stepDive,navigationReadout}=diveModule;
 const {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife,regionComplete,unlockedRegion,nextRegion}=journalModule;
 const {ecosystemState,signalState}=ecosystemModule;
@@ -712,6 +796,10 @@ const {paintScenery}=sceneryModule;
 const {createWorldRenderer}=worldModule;
 const {LANDMARKS,mapLandmark,landmarkHint,TideHistory}=expeditionModule;
 const {OceanAudio}=audioModule;
+const {ECHO_COURSES,echoStatus,echoPulse,ambientChannels,EchoDwell}=echoModule;
+const {SWITCH_ACTIONS,SwitchScanner,SwitchTrial}=switchModule;
+
+
 
 
 
@@ -737,12 +825,90 @@ let storage;try{storage=window.localStorage;}catch{}
 let journal=loadJournal(storage),lastDiscovery=0;
 function startDive(region){const d=makeDive(region);d.found=foundInRegion(journal,region);return d;}
 let dive=startDive(0);
+const echoProgress=Array(5).fill(0),echoDwell=new EchoDwell(),switchScanner=new SwitchScanner(2500);
+let switchMode=false,highlight=-1,expanded=null,gestureTrial=null,gesturePassed=false,gestureArmed=false,lastGesture=null;
+function renderEcho(){
+ const e=echoStatus(dive.region,echoProgress[dive.region]);
+ $('echoCount').textContent=echoProgress.filter(n=>n===3).length+' / 5 routes';
+ $('echoSequence').replaceChildren(...e.sequence.map((tone,i)=>{
+  const b=document.createElement('span');b.className=i<e.index?'echo-done':i===e.index?'echo-next':'';
+  b.textContent=(i<e.index?'✓ ':i===e.index?'→ ':'')+tone;return b;
+ }));
+ $('echoMap').replaceChildren(...e.nodes.map(node=>{
+  const b=document.createElement('span');b.textContent=node.tone+' · '+Math.round(node.depth*100)+'% depth';
+  if(e.target===node)b.className='echo-target';return b;
+ }));
+ $('echoHint').textContent=e.complete?'Acoustic map reconstructed. Explore the next region.':'Locate '+e.target.tone+' at '+Math.round(e.target.depth*100)+'% depth, then chart.';
+}
+function chartEcho(){
+ if(paused||!['live','practice'].includes(mode))return;
+ const result=echoPulse(dive.region,echoProgress[dive.region],dive.depth,true);
+ if(result.changed){echoDwell.reset();echoProgress[dive.region]=result.progress;audio.effect('discovery');renderEcho();$('sceneMsg').textContent=result.progress===3?'Acoustic map reconstructed!':'Echo relay charted.';}
+ else{const e=echoStatus(dive.region,echoProgress[dive.region]);$('echoHint').textContent=e.complete?'Map already complete.':'Not in range. Steer toward '+e.target.tone+' ('+Math.round(e.target.depth*100)+'%).';}
+}
+$('echoPulse').onclick=chartEcho;
+function setSwitch(active){
+ switchMode=active;highlight=-1;switchScanner.reset(performance.now());$('switchDeck').hidden=!active;
+ $('switchToggle').setAttribute('aria-pressed',String(active));$('switchToggle').textContent=active?'Exit switch scan':'Enable switch scan';
+ if(!active)gestureArmed=false;
+ if(active&&document.body.classList.contains('immersive-dive'))immersive(false);$('immersive').disabled=active;
+ if(active){if(!['practice','live'].includes(mode)){$('practice').click();}$('switchActions').replaceChildren(...SWITCH_ACTIONS.map(name=>{const el=document.createElement('span');el.textContent=name;return el;}));$('switchActivate').focus();}
+}
+$('switchToggle').onclick=()=>setSwitch(!switchMode);
+$('switchInterval').onchange=()=>{switchScanner.setInterval(Number($('switchInterval').value));switchScanner.reset(performance.now());highlight=-1;};
+function scanTick(now){
+ if(!switchMode)return;
+ const i=switchScanner.tick(now);if(i===highlight)return;highlight=i;
+ for(const [j,e] of [...$('switchActions').children].entries())e.classList.toggle('selected',j===i);
+ $('switchActivate').textContent='Activate · '+SWITCH_ACTIONS[i];$('switchActivate').setAttribute('aria-label','Activate '+SWITCH_ACTIONS[i]);
+}
+function selectSwitch(){
+ if(!switchMode)return;
+ const i=highlight<0?switchScanner.tick(performance.now()):highlight,active=!paused&&['practice','live'].includes(mode);
+ if(i===0&&active)dive.depth=Math.max(.13,dive.depth-.035*Number($('speed').value));
+ else if(i===1&&active)dive.depth=Math.min(.87,dive.depth+.035*Number($('speed').value));
+ else if(i===2&&active)ping();
+ else if(i===3)$('pause').click();
+ else if(i===4&&!$('next').disabled)$('next').click();
+ else if(i===5&&active)chartEcho();
+ else if(i===6&&['live','connecting'].includes(mode))$('stop').click();
+ else if(i===7)setSwitch(false);
+}
+$('switchActivate').onclick=selectSwitch;
+function clearGesture(){expanded=null;gestureTrial=null;gesturePassed=false;gestureArmed=false;lastGesture=null;$('gestureStatus').textContent='Camera switch is experimental. Keyboard switch is always available.';}
+function renderExpanded(now=performance.now()){
+ const enabled=$('sensorProfile').value==='ecosystem';
+ $('expandedPanel').hidden=!enabled;
+ const e=expanded;
+ $('rateChannel').textContent=e&&Number.isFinite(e.rateTexture)?'Live · ripple spacing':'Unavailable';
+ $('pulseChannel').textContent=e&&Number.isFinite(e.pulseTempo)?'Live · glow cadence':'Unavailable';
+ $('talkChannel').textContent=e?.talking===true?'Speaking · assist paused':e?.talking===false?'Live · clear':'Unavailable';
+ $('blinkChannel').textContent=e?.gestureReady?'Live · ready':'Unavailable';
+ $('gestureTrial').disabled=!live||!e?.gestureReady||!!gestureTrial;
+ if(gestureTrial){const t=gestureTrial.state(now);if(t.done){gesturePassed=t.passed;gestureTrial=null;$('gestureStatus').textContent='Trial: '+t.hits+'/3 intentional · '+t.unintended+' unintended. '+(t.passed?'Eligible to enable camera switch.':'Use keyboard switch or retry.');}else $('gestureStatus').textContent=(t.prompt?'If comfortable, deliberately close and release your eyes once.':'Rest naturally; no deliberate gesture.')+' · '+(t.hits)+'/3 · '+t.unintended+' unintended';}
+ $('gestureArm').disabled=!live||!e?.gestureReady||!gesturePassed||!!gestureTrial;
+ $('gestureArm').setAttribute('aria-pressed',String(gestureArmed));$('gestureArm').textContent=gestureArmed?'Disable camera switch':'Enable tested camera switch';
+}
+$('gestureTrial').onclick=()=>{if(!live||!expanded?.gestureReady)return;gesturePassed=false;gestureArmed=false;gestureTrial=new SwitchTrial(performance.now());renderExpanded();};
+$('gestureArm').onclick=()=>{if(!live||!expanded?.gestureReady||!gesturePassed)return;gestureArmed=!gestureArmed;if(gestureArmed){setSwitch(true);$('switchInterval').value='4000';switchScanner.setInterval(4000);switchScanner.reset(performance.now());}renderExpanded();};
+$('sensorProfile').onchange=()=>{clearGesture();renderExpanded();};
+function receiveExpanded(s,now){
+ expanded=live&&s.profile==='ecosystem'&&s.expanded&&typeof s.expanded==='object'?s.expanded:null;
+ if(!expanded?.gestureReady&&expanded?.talking!==true){gesturePassed=false;gestureArmed=false;if(gestureTrial)gestureTrial.observe(now,null,false);}
+ const id=expanded?.gesture;
+ if(Number.isSafeInteger(id)&&id!==lastGesture){lastGesture=id;
+  if(gestureTrial)gestureTrial.observe(now,id,expanded.gestureReady===true);
+  else if(gestureArmed&&switchMode&&!document.hidden&&[canvas,$('switchActivate')].includes(document.activeElement)&&expanded.gestureReady===true&&now-switchScanner.start>=800&&now-switchScanner.start<switchScanner.interval-350)selectSwitch();
+ }else if(gestureTrial)gestureTrial.observe(now,null,expanded?.gestureReady===true);
+ renderExpanded(now);
+}
+
 let pingAt=-Infinity,paused=false,steer=0, keys=new Set(), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('reduced').checked=reduced;$('reduced').onchange=()=>reduced=$('reduced').checked;
 $('contrast').onchange=()=>{highContrast=$('contrast').checked;document.body.classList.toggle('high-contrast',highContrast);};
 function visit(region){
  if(!unlockedRegion(journal,region))return;
- dive=startDive(region);transitionUntil=performance.now()+1300;$('worldTransitionName').textContent=REGIONS[region].name;$('worldTransition').hidden=reduced;pingAt=-Infinity;discoveryUntil=0;$('discoveryToast').hidden=true;$('sceneMsg').textContent='Welcome to '+REGIONS[region].name+'.';renderJournal();canvas.focus();
+ echoDwell.reset();dive=startDive(region);transitionUntil=performance.now()+1300;$('worldTransitionName').textContent=REGIONS[region].name;$('worldTransition').hidden=reduced;pingAt=-Infinity;discoveryUntil=0;$('discoveryToast').hidden=true;$('sceneMsg').textContent='Welcome to '+REGIONS[region].name+'.';renderJournal();canvas.focus();
 }
 function renderMap(){
  const count=REGIONS.filter((_,i)=>regionComplete(journal,i)).length;
@@ -759,6 +925,7 @@ function renderMap(){
  }
 }
 function renderJournal(){
+ renderEcho();
  $('worldMap').replaceChildren();renderMap();
  $('landmarkObjective').textContent=LANDMARKS[dive.region].description;$('landmarkCount').textContent=mappedLandmarks.size+' / 5 mapped';$('certificate').disabled=journal.size!==totalLife;
  const colors=REGIONS[dive.region].palette;scene.style.setProperty('--water-top',colors[0]);scene.style.setProperty('--water-mid',colors[1]);scene.style.setProperty('--water-bottom',colors[2]);scene.style.setProperty('--sector-accent',REGIONS[dive.region].accent);
@@ -782,7 +949,7 @@ function renderJournal(){
  $('next').textContent=dive.region===REGIONS.length-1?'Return to Lumen Reef':'Explore '+REGIONS[dive.region+1].name;
 }
 $('next').onclick=()=>visit(nextRegion(journal,dive.region));
-$('clearJournal').onclick=()=>{pingAt=-Infinity;journal.clear();mappedLandmarks.clear();clearJournal(storage);dive=startDive(0);renderJournal();$('sceneMsg').textContent='Discovery journal reset.';};
+$('clearJournal').onclick=()=>{pingAt=-Infinity;journal.clear();mappedLandmarks.clear();echoProgress.fill(0);echoDwell.reset();clearJournal(storage);dive=startDive(0);renderJournal();$('sceneMsg').textContent='Discovery journal reset.';};
 $('certificate').onclick=()=>{if(journal.size!==totalLife)return;const card=document.createElement('canvas');card.width=1200;card.height=700;const c=card.getContext('2d'),g=c.createLinearGradient(0,0,1200,700);g.addColorStop(0,'#0a2637');g.addColorStop(1,'#172142');c.fillStyle=g;c.fillRect(0,0,1200,700);c.strokeStyle='#75eacc';c.lineWidth=4;c.strokeRect(30,30,1140,640);c.fillStyle='#75eacc';c.font='bold 24px sans-serif';c.fillText('BREATHEQUEST  /  THE LIVING TIDE',76,95);c.fillStyle='#f3fff5';c.font='bold 69px sans-serif';c.fillText('EXPEDITION COMPLETE',76,200);c.font='34px sans-serif';c.fillText('25 lifeforms  •  5 worlds surveyed',76,260);REGIONS.forEach((r,i)=>{c.fillStyle=r.accent;c.fillRect(76,310+i*54,15,35);c.font='24px sans-serif';c.fillText(r.name,105,336+i*54);});c.fillStyle='#cfdee8';c.font='20px sans-serif';c.fillText('Fictional field journal · no biometric data · generated locally',76,630);card.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='breathequest-expedition.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);},'image/png');};
 const specks=Array.from({length:145},(_,i)=>({x:((i*73+13)%173)/173,y:((i*59+21)%163)/163,r:1+(i%5)*.25}));
 function resize(){const d=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*d;canvas.height=canvas.clientHeight*d;ctx.setTransform(d,0,0,d,0,0);}resize();addEventListener('resize',resize);if(typeof ResizeObserver==='function')new ResizeObserver(resize).observe(canvas);
@@ -795,7 +962,7 @@ function renderTideChart(){
  $('tidePhase').textContent=live?(Math.abs(tide)<.02?'NEUTRAL':tide>0?'DOWNWARD':'UPWARD'):'OFFLINE';
  $('calibrationInfo').textContent=live?'Validated SDK-derived current · transient, not a vital reading.':mode==='live'||mode==='connecting'?'Calibration / waiting for fresh validated signal. Breathe normally.':'No live signal. No medical measurements.';
 }
-function updateUI(){if(!live)history.clear();renderTideChart();$('immersiveSignal').textContent=live?'LIVE TIDE':mode==='live'||mode==='connecting'?'SIGNAL WAITING':'CAMERA OFF';$('immersiveStop').hidden=!['live','connecting'].includes(mode); $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
+function updateUI(){if(!live){history.clear();clearGesture();}renderExpanded();$('sensorProfile').disabled=['live','connecting'].includes(mode);$('echoPulse').disabled=paused||!['live','practice'].includes(mode)||echoProgress[dive.region]===3;renderTideChart();$('immersiveSignal').textContent=live?'LIVE TIDE':mode==='live'||mode==='connecting'?'SIGNAL WAITING':'CAMERA OFF';$('immersiveStop').hidden=!['live','connecting'].includes(mode); $('source').textContent=mode==='live'?(live?'LIVE SMARTSPECTRA':'WAITING FOR SIGNAL'):mode==='practice'?'CAMERA OFF · PRACTICE':'CAMERA OFF';$('source').dataset.mode=mode==='live'&&live?'live':'off';$('mode').textContent=mode.toUpperCase();$('quality').textContent=['live','connecting'].includes(mode)?signalState({state:cameraState,quality,live}):'OFF';$('samples').textContent=mode==='live'?String(samples):'—';$('meter').style.width=((tide+1)*50)+'%';$('stop').disabled=!['live','connecting'].includes(mode);$('pointer').style.top=(dive.depth*100)+'%';$('discoveries').textContent=dive.found.size+' / '+REGIONS[dive.region].life.length+' discoveries';}
 
 $('keyStatus').textContent='Offline review · no setup required';
 $('camera').disabled=true;$('consent').disabled=true;$('liveSetup').disabled=true;
@@ -813,7 +980,7 @@ function ping(){
 $('ping').onclick=ping;
 $('pause').onclick=()=>{paused=!paused;pingAt=-Infinity;keys.clear();steer=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused.':'Exploration resumed.';};
 $('restart').onclick=()=>{pingAt=-Infinity;dive=startDive(dive.region);renderJournal();$('sceneMsg').textContent='New dive. Explore the reef.';updateUI();};
-addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
+addEventListener('keydown',e=>{if(e.code==='Space'&&switchMode&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)selectSwitch();return;}if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;});
 for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065*Number($('speed').value)));};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;$('audioToggle').checked=false;void audio.setEnabled(false);}});
 function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
@@ -873,9 +1040,12 @@ function updateObjective(active){
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';onFreshnessLost();$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
+ scanTick(now);
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
+ $('echoPulse').disabled=!active||echoProgress[dive.region]===3;
  const m=(keys.has('arrowup')||keys.has('w')?-1:0)+(keys.has('arrowdown')||keys.has('s')?1:0)+steer;
- stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked,speed:Number($('speed').value),strength:Number($('strength').value),handsFree:$('handsFree').checked});
+ stepDive(dive,{dt,steer:m,tide,live,active,assist:$('assist').checked&&expanded?.talking!==true,speed:Number($('speed').value),strength:Number($('strength').value),handsFree:$('handsFree').checked});
+ if(echoDwell.step(dive.region,echoProgress[dive.region],dive.depth,dt,active&&$('autoEcho').checked))chartEcho();
  const landmark=LANDMARKS[dive.region],landmarkMsg=landmarkHint(mappedLandmarks,dive.region,dive.depth);if($('landmarkInfo').textContent!==landmarkMsg)$('landmarkInfo').textContent=landmarkMsg;if(transitionUntil&&now>transitionUntil){$('worldTransition').hidden=true;transitionUntil=0;}
  const subY=dive.depth,discovered=dive.found,scanProgress=dive.progress;
  const nav=updateObjective(active);
@@ -904,6 +1074,9 @@ function draw(now){
  for(let i=0;i<6;i++){let pts=[];for(let x=0;x<w;x+=12)pts.push([x,h*(.26+i*.10)+Math.sin(x*.009+t*.6+i)*10+effects.current]);line(pts,'rgba(124,240,216,'+(live?.13:.045)+')',1.3);}
  if(!rendered){const floor=ctx.createLinearGradient(0,h*.82,0,h);floor.addColorStop(0,'#163044');floor.addColorStop(1,'#050c19');ctx.fillStyle=floor;ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w+30;x+=30)ctx.lineTo(x,h*.92+Math.sin(x*.015)*14+Math.cos(x*.007)*20);ctx.lineTo(w,h);ctx.fill();
  for(let i=0;i<12;i++)reef(w*(i/11),h*.99,18+(i*37)%75,['#2c6264','#24515d','#52747b','#3f4765'][i%4]);}
+ const ambient=ambientChannels(expanded,live&&mode==='live'&&Number($('strength').value)>0,reduced||paused);
+ if(ambient.texture!==null){const spacing=18+ambient.texture*48;for(let n=1;n<6;n++){const y=(h*.13+n*spacing+t*7)%h;line([[w*.10,y],[w*.33,y+4],[w*.58,y],[w*.88,y+4]],'rgba(103,231,250,.10)',1.1);}}
+ if(ambient.tempo!==null){const glow=.10+.12*(.5+.5*Math.sin(t*Math.PI*2*ambient.tempo));const g=ctx.createRadialGradient(w*.72,h*.46,0,w*.72,h*.46,w*.31);g.addColorStop(0,'rgba(125,170,255,'+glow+')');g.addColorStop(1,'rgba(125,170,255,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);}
  const vignette=ctx.createRadialGradient(w*.5,h*.44,Math.min(w,h)*.22,w*.5,h*.44,Math.max(w,h)*.72);vignette.addColorStop(0,'#00000000');vignette.addColorStop(1,'#0307129c');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
  for(let i=0;i<life.length;i++){
   const p=life[i],x=Math.max(90,w*p.x),y=h*p.y,near=Math.abs(subY-p.y)<.048&&active;
@@ -913,6 +1086,12 @@ function draw(now){
   ctx.fillStyle=highContrast?'#ffffff':lit?p.c:'#94bcc7';ctx.font='12px Space, system-ui';ctx.textAlign='right';ctx.shadowColor='#021019';ctx.shadowBlur=5;ctx.fillText(discovered.has(i)?p.name:near?'Scanning…':'?',x-34,y+4);ctx.shadowBlur=0;
  }
  const sx=w*.42,sy=h*subY;
+ const echo=echoStatus(dive.region,echoProgress[dive.region]);
+ if(active){ctx.save();ctx.textAlign='center';ctx.font='11px Space,system-ui';
+  const points=echo.mapped.map((node,i)=>[w*(.49+i*.055),h*node.depth]);
+  if(points.length>1){ctx.strokeStyle=echo.complete?'#a3ffe1':'#e6d5a1';ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=8;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],bend=effects.flow*38;ctx.bezierCurveTo(a[0]+45+bend,a[1],b[0]-45+bend,b[1],...b);}ctx.stroke();ctx.shadowBlur=0;}
+  for(const node of echo.nodes){const mapped=echo.mapped.indexOf(node),x=mapped>=0?points[mapped][0]:w*.53,y=h*node.depth;ctx.strokeStyle=mapped>=0?'#91f7d7':node===echo.target?'#f7d9a8':'#7b98aa';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=node===echo.target||mapped>=0?2:1;ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+8,y);ctx.lineTo(x,y+7);ctx.lineTo(x-8,y);ctx.closePath();ctx.stroke();ctx.fillText(node.tone,x,y-11);}ctx.restore();}
+
  const lx=w*landmark.x,ly=h*landmark.depth,landmarkMapped=mappedLandmarks.has(dive.region);
  if(active){ctx.save();ctx.translate(lx,ly);ctx.strokeStyle=landmarkMapped?'#9df5d0':'#efc87d';ctx.lineWidth=1.4;ctx.setLineDash(landmarkMapped?[]:[3,5]);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(12,0);ctx.lineTo(0,12);ctx.lineTo(-12,0);ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.fillStyle=ctx.strokeStyle;ctx.font='10px Space,system-ui';ctx.textAlign='center';ctx.fillText(landmarkMapped?'MAPPED':'SONAR',0,23);ctx.restore();}
 

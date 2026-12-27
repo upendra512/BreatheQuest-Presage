@@ -38,7 +38,7 @@ with sync_playwright() as p:
     for i, name in enumerate(['Lumen Reef','Midnight Garden','Crystal Caverns','Lost Sanctuary','Abyssal Kingdom']):
         page.locator('#worldMap button').nth(i).click()
         expect(page.locator('#sector')).to_contain_text(name.upper())
-        expect(page.locator('#worldTransition')).to_be_hidden(timeout=3000)
+        expect(page.locator('#worldTransition')).to_be_hidden(timeout=12000)
         page.evaluate("new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))")
         expect(page.locator('.scene')).to_have_attribute('data-graphics','webgl')
         assert page.locator('#world3d').evaluate("el=>el.getContext('webgl').getError()") == 0

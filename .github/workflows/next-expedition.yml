@@ -1,0 +1,48 @@
+name: Next Expedition verification (not a contest update)
+on:
+  push:
+    branches: [next-expedition]
+permissions:
+  contents: read
+jobs:
+  unit:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run check && npm test
+      - run: node scripts/build_practice.mjs && git diff --exit-code -- review/BreatheQuest_Practice.html
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/graphics_smoke.py
+        env:
+          BREATHEQUEST_VISUAL_DIR: visual-review
+      - run: python scripts/practice_smoke.py
+      - run: python scripts/expansion_smoke.py
+        env:
+          BREATHEQUEST_EXPANSION_SCREENSHOT: visual-review/echo-course.png
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: next-expedition-camera-free-review
+          path: visual-review/
+          retention-days: 7

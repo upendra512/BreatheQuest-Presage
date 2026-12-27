@@ -1,0 +1,39 @@
+# BreatheQuest — Next Expedition (separate development branch)
+ 
+This branch is a later product iteration, **not evidence for the existing Presage contest submission**. Its optional live features are experimental until a consenting real webcam session validates them. The submitted main branch, earlier contest-polish branch, article and recorded demo are untouched. No paid service, new dependency, external hosting or biometric replay was added.
+
+## What we learned from other public entries
+
+| Entry | Design strength | Original BreatheQuest response |
+|---|---|---|
+| [Tidebreath](https://dev.to/ebrahemelmetwaly/tidebreath-a-submarine-you-steer-with-your-breath-2pfe) | Multiple live channels, honest camera-free mode, reported Windows cardio model provisioning issues | Chest-only remains the default; separately opted-in expanded profile adds four requested metric types and a reversible live current. If native startup fails, select Chest only and explicitly reconnect. |
+| [Mercusuar](https://dev.to/kumazani_mashayaka/mercusuar-a-lighthouse-you-steer-with-your-breath-and-your-blinks-1gc2) | Distinct interactions for multiple signals, careful missing-data UX | Each optional channel has a distinct job: ripple texture, glow cadence, speaking-aware current assist, calibrated single-switch navigation. Unavailable is unavailable, not a fabricated reading. |
+| [Roundelay](https://dev.to/vincentt/roundelay-a-balloon-puzzle-flown-by-your-breath-and-your-own-recorded-ghost-571n) | A central gameplay constraint beyond a sensor visualizer; honest replay vs live distinction | Five original acoustic cartography routes with unique relay order, 15 depth targets, connected luminous echo paths curved by the live current, no recorded biometric inputs. All routes remain playable manually, with optional dwell interaction. |
+| [One Switch](https://dev.to/pawan003/one-switch-a-voice-and-a-call-bell-for-people-who-cant-move-or-speak-pressed-with-your-face-22c1) | Measures prompted hits and unintended activations, with adaptable scanning speed | Large keyboard/switch action target, 1.5–4 s scanning intervals, explicit 24-second camera-gesture trial requiring 3/3 hits and zero unintended events; manual control remains available. These are gameplay accessibility features, not a clinical assistive device. |
+
+These are design observations from the authors' public accounts, not independently reproduced competitor test results or a claim of superiority. No competitor assets, code, levels or recordings were copied.
+
+## Try the current branch
+
+1. Start camera-free: open `review/BreatheQuest_Practice.html` locally, no key or network. Choose Launch Dive.
+2. Beneath the scene, Echo Cartography displays the three relay colors and depths. Navigate to each requested relay and select Chart next echo. The connected echo map appears in the scene. Repeat across five regions. Enable optional auto-chart to trigger after 1.2 seconds at the correct depth.
+3. Enable Single-input navigation. Choose the highlighted action with the large button or Space when the button or canvas is focused. Change the interval to suit your preference. The highlighted action can move, pulse sonar, pause/resume, advance, chart an echo, stop camera or end switch mode.
+4. For genuine live testing use the local app (see existing README). Default profile is Chest only. Extra signal collection requires selecting Expanded and confirming camera consent before press Connect. Breathe normally; no score is tied to breathing speed, pulse or facial movement.
+
+## Expanded profile (experimental)
+ 
+The installed SmartSpectra 3.5.0 SDK's documented enum constants are CHEST_BREATHING, BREATHING_RATE, PULSE_RATE, BLINKING, TALKING. See [SDK documentation](https://smartspectra.presagetech.com/docs/nodejs/metrics). The adapter imports the documented protobuf decoder from the messages subpath. Native rate and pulse require stable observations with increasing timestamps. Facial detection also requires stable, fresh observations. Blink detection requires a continuous comfortable deliberate closure and release (420–1200 ms), an observed open state first, and a refractory interval. Ordinary, stuck, stale, or speaking-associated events are suppressed in software tests; a real person's unintended activations must still be measured.
+
+- Chest trace → original normalized tide and optional depth assistance. Reverse current setting adjusts gameplay polarity without claiming inhale/exhale.
+- Breathing rate → decorative ripple spacing, no target.
+- Pulse → faint ocean glow cadence, not a health score or measurement readout.
+- Talking → pauses automatic current assistance and camera switch activation, not manual play (camera detection, no microphone).
+- Blink → optional experimental switch only after a rest/prompt trial and separate enable action. No emergency, communication or health use. A planned selection near a scan boundary is ignored, and a stale/missing camera signal disarms the switch. Keyboard switch remains functional.
+
+The current in the echo path is only a game effect; no biometric history is kept. Raw fields are discarded in the loopback server after deriving bounded channels. Bounded rate/pulse-derived parameters are visible to the owning tab in memory, not recorded. Consent, no app-level uploads, SDK telemetry disabled, two-minute session and auto cleanup remain intact. The SDK still requires its documented online authentication/service usage and may process derived measurements under its own policies. If expanded mode fails, stop and manually reconnect with Chest only, rather than silently restarting or claiming signals are live.
+
+## Evidence status
+- Unit/protobuf tests: synthetic test messages and pure game rules; not live measurements.
+- Browser tests: camera-free traversal, actual rendered WebGL where available, single-input navigation, all 15 relay positions and optional auto-chart. API fixture test routes simulated responses only within the test browser and does not open a camera, authenticate or generate live evidence.
+- Real webcam: expanded profile has **not** been verified on the user's laptop; no claim that all five signals work on that hardware. The previous submitted chest-trace recording remains separate.
+- Cost: existing npm dependencies only; browser and testing tools are free; no paid API or billing change.
