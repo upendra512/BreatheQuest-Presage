@@ -23,7 +23,7 @@ let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('scenery.js','sceneryModule',scenery)
   +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
-const begin=game.indexOf('async function post(path)'),end=game.indexOf("$('quickDive').onclick=");
+const begin=game.indexOf('let receipt=null;'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
 game=game.slice(0,begin)+`
 $('keyStatus').textContent='Offline review · no setup required';
@@ -33,7 +33,7 @@ $('practice').onclick=()=>{mode='practice';canvas.focus();tide=0;live=false;$('h
 game=game.split('\n').filter(line=>!line.startsWith("$('consent').onchange=")&&!line.startsWith("addEventListener('pagehide'")&&!line.startsWith('setInterval(async()=>')).join('\n');
 game=replaceOnce(game,"if(['live','connecting'].includes(mode))void stopCamera();",'');
 game=replaceOnce(game,'Exploration paused. Stop camera separately if desired.','Exploration paused.');
-if(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|getUserMedia|stopCamera|post)\s*\(/.test(game))throw Error('Live API remains in practice code');
+if(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|getUserMedia|stopCamera|post)\s*\(/.test(game)||/LiveReceipt|receiptPanel|receiptDownload|receiptOpt/.test(game))throw Error('Live API remains in practice code');
 script+=game;
 let html=read('index.html');
 html=replaceOnce(html,'<title>BreatheQuest — The Living Tide</title>','<title>BreatheQuest — Camera-free review</title><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; font-src data:; img-src data:; connect-src \'none\'; media-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">');
