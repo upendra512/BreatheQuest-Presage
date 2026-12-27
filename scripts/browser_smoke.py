@@ -19,6 +19,14 @@ try:
         page=b.new_page(viewport={"width":1440,"height":1000})
         errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
         page.goto("http://127.0.0.1:4191")
+        page.evaluate("document.fonts.ready")
+        assert page.evaluate("document.fonts.check('700 24px Barlow')")
+        assert page.evaluate("document.fonts.check('400 14px Space')")
+        assert page.locator(".effects").evaluate("el => getComputedStyle(el).display") == "block"
+        assert page.locator("#launchCount").inner_text() == "00 / 25"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        if os.getenv("BREATHEQUEST_LANDING_SCREENSHOT"): page.screenshot(path=os.environ["BREATHEQUEST_LANDING_SCREENSHOT"],full_page=True)
+
         page.get_by_role("button",name="Connect live SmartSpectra").click()
         assert "consent" in page.locator("#hint").inner_text().lower()
         page.locator("#consent").check();page.get_by_role("button",name="Connect live SmartSpectra").click()
@@ -51,6 +59,7 @@ try:
                 page.locator("#next").click()
         assert "Expedition complete" in page.locator("#expeditionStatus").inner_text()
         assert page.locator("#worldCount").inner_text()=="5 / 5 surveyed"
+        assert page.locator("#launchCount").inner_text()=="25 / 25"
         assert page.locator("#worldMap button:disabled").count()==0
         page.locator("#worldMap button").nth(2).click()
         assert "CRYSTAL" in page.locator("#sector").inner_text()
