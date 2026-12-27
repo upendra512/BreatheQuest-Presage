@@ -68,6 +68,8 @@ Controls: arrows or W/S, onscreen buttons, adjustable steering speed, sonar text
 The field journal saves only discovered lifeform identifiers in local browser storage, never camera frames, signals or keys. Reset it from the journal panel. Sonar provides text direction to the closest undiscovered lifeform; progress displays the full expedition. Pause stops movement and scanning, not the camera: use Stop camera to end the measurement session. Manual navigation never depends on biometric input.
 
 ## Submission
+**[Published DEV challenge entry — December 27, 2026](https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn)** · [Release and demo video](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0)
+
 Deadline: 28 Dec 2026 13:29 IST. The separate public repository contains source/setup but no API keys, node_modules, or personal data. The challenge uses a single DEV post with #presagechallenge and the official template. Primary category: Best Game or Interactive Experience; accessibility and wellbeing design is intentionally non-clinical. One prize maximum. Include genuine live demo and consent/data handling section. No paid hosting needed. Disclose AI-assisted development and verify consent and public demo contents.
 
 References: https://dev.to/challenges/presage-2026-12-09 and https://presagetech.com/docs/smartspectra-sdk/nodejs
