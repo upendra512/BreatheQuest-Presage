@@ -1,0 +1,36 @@
+name: 3D visuals and offline browser verification
+on:
+  push:
+    branches: [contest-polish]
+permissions:
+  contents: read
+jobs:
+  graphics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run check && npm test
+      - run: node scripts/build_practice.mjs && git diff --exit-code -- review/BreatheQuest_Practice.html
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/graphics_smoke.py
+        env:
+          BREATHEQUEST_VISUAL_DIR: visual-review
+      - run: python scripts/practice_smoke.py
+      - run: python scripts/record_practice.py
+        env:
+          BREATHEQUEST_VIDEO_DIR: visual-review/video
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: breathequest-visual-review
+          path: visual-review/
+          retention-days: 7

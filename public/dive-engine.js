@@ -34,19 +34,35 @@ export const REGIONS=[
 const clamp=(value,lo,hi)=>Math.max(lo,Math.min(hi,value));
 export function makeDive(region=0){
  if(!Number.isInteger(region)||region<0||region>=REGIONS.length)throw RangeError('Unknown dive region');
- return {region,depth:.5,progress:Array(REGIONS[region].life.length).fill(0),found:new Set(),newFinds:[]};
+ return {region,depth:.5,x:.42,progress:Array(REGIONS[region].life.length).fill(0),found:new Set(),newFinds:[]};
 }
-export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=true,speed=1,strength=1}){
+export function stepDive(dive,{dt,steer=0,tide=0,live=false,active=true,assist=true,speed=1,strength=1,handsFree=false,scan=true}){
  if(!Number.isFinite(dt)||!active)return;
  dt=clamp(dt,0,.05);steer=Number.isFinite(steer)?clamp(steer,-1,1):0;tide=Number.isFinite(tide)?clamp(tide,-1,1):0;
  speed=Number.isFinite(speed)?clamp(speed,.5,1.5):1;strength=Number.isFinite(strength)?clamp(strength,0,1):0;
  // Manual steering always takes precedence; drift is never a prerequisite for scanning.
- const drift=live&&assist&&steer===0?tide*.045*strength:0;
+ const drift=live&&assist&&steer===0?tide*(handsFree?.18:.045)*strength:0;
  dive.depth=clamp(dive.depth+dt*(steer*.32*speed+drift),.13,.87);
+ if(!scan)return;
  for(const [i,p] of REGIONS[dive.region].life.entries()){
   if(dive.found.has(i))continue;
   const near=Math.abs(dive.depth-p.y)<.048;
   dive.progress[i]=near?Math.min(1,dive.progress[i]+dt/1.1):Math.max(0,dive.progress[i]-dt*.5);
   if(dive.progress[i]>=1){dive.found.add(i);dive.newFinds.push(i);}
  }
+}
+
+// Read-only gameplay navigation, derived exclusively from position and discoveries.
+// No camera state, signal value, or biometric target is required.
+export function navigationReadout(dive,{active=true}={}){
+ if(!active)return {state:'standby',direction:'none',progress:0,index:null};
+ const region=REGIONS[dive?.region];
+ if(!region||!Number.isFinite(dive.depth)||!(dive.found instanceof Set))return {state:'standby',direction:'none',progress:0,index:null};
+ const targets=region.life.map((p,index)=>({index,delta:p.y-dive.depth})).filter(p=>!dive.found.has(p.index));
+ if(!targets.length)return {state:'complete',direction:'none',progress:100,index:null};
+ const target=targets.reduce((a,b)=>Math.abs(a.delta)<=Math.abs(b.delta)?a:b);
+ const near=Math.abs(target.delta)<.048;
+ const p=dive.progress?.[target.index];
+ return {state:near?'scanning':'seeking',direction:near?'hold':target.delta<0?'up':'down',
+  progress:near&&Number.isFinite(p)?Math.round(clamp(p,0,1)*100):0,index:target.index};
 }
