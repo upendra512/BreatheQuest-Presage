@@ -36,6 +36,9 @@ jobs:
       - run: python scripts/graphics_smoke.py
         env:
           BREATHEQUEST_VISUAL_DIR: visual-review
+      - run: python scripts/explorer_smoke.py
+        env:
+          BREATHEQUEST_VISUAL_DIR: visual-review
       - run: python scripts/practice_smoke.py
       - run: python scripts/browser_smoke.py
       - run: python scripts/recovery_graphics_smoke.py

@@ -1,3 +1,4 @@
+import {setupExplorer} from '/explorer.js';
 import {REGIONS,makeDive,stepDive,navigationReadout} from '/dive-engine.js';
 import {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife,regionComplete,unlockedRegion,nextRegion} from '/journal.js';
 import {ecosystemState,signalState} from '/ecosystem.js';
@@ -224,6 +225,15 @@ $('stop').onclick=async()=>{if(await stopCamera())$('hint').textContent='Camera 
 $('practice').onclick=async()=>{if(['live','connecting'].includes(mode))await stopCamera();mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Practice mode uses manual steering only. No camera or synthetic biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
 $('quickDive').onclick=()=>{openDeck('mission');$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
 $('liveSetup').onclick=()=>{openDeck('sensors',{scroll:true});$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
+const explorer=setupExplorer({
+ signal:()=>{const v=ecosystemState({live:live&&mode==='live',tide,reduced,strength:Number($('strength').value)});const extra=ambientChannels(expanded,v.source==='live'&&Number($('strength').value)>0,reduced);return {live:v.source==='live',flow:v.flow,illumination:v.illumination,session:['live','connecting'].includes(mode),...extra};},
+ settings:()=>({reduced,quality:$('graphicsQuality').value,speed:Number($('speed').value),assist:$('assist').checked&&expanded?.talking!==true}),
+ stopSignal:()=>$('stop').click(),
+ onOpen:()=>{keys.clear();steer=0;lateral=0;audio.update({depth:dive.depth,steer:0,horizontal:0,active:false});},
+ onClose:()=>{keys.clear();steer=0;lateral=0;}
+});
+$('explorerLaunch').onclick=()=>explorer.open(dive.region);
+
 
 function pilotPosition(){return {x:dive.x,y:dive.depth};}
 function setRecovery(enable){
@@ -271,7 +281,7 @@ $('ping').onclick=ping;
 $('pause').onclick=()=>{paused=!paused;pingAt=-Infinity;keys.clear();steer=0;lateral=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused. Stop camera separately if desired.':'Exploration resumed.';};
 $('restart').onclick=()=>{pingAt=-Infinity;dive=startDive(dive.region);if(recovery)recovery.elapsed=0;renderJournal();$('sceneMsg').textContent=recovery?'Pilot recentered. Continue recovery.':'New dive. Explore the reef.';updateUI();};
 $('consent').onchange=()=>{if(!$('consent').checked&&['live','connecting'].includes(mode))void stopCamera();};
-addEventListener('keydown',e=>{if(e.code==='Space'&&switchMode&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)selectSwitch();return;}if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;lateral=0;});
+addEventListener('keydown',e=>{if(explorer.active())return;if(e.code==='Space'&&switchMode&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)selectSwitch();return;}if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;lateral=0;});
 for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065*Number($('speed').value)));};}
 for(const [id,v] of [['left',-1],['right',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);lateral=v;facing=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>lateral=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode)){dive.x=movePilot(movePilot(dive.x,v,.05,Number($('speed').value)),v,.05,Number($('speed').value));facing=v;if(recovery)recovery.elapsed=0;}};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;lateral=0;$('audioToggle').checked=false;void audio.setEnabled(false);if(['live','connecting'].includes(mode))void stopCamera();}});
@@ -334,6 +344,7 @@ function updateObjective(active){
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';onFreshnessLost();$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
+ if(explorer.active()){requestAnimationFrame(draw);return;}
  scanTick(now);
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  $('echoPulse').disabled=!!recovery||!active||echoProgress[dive.region]===3;

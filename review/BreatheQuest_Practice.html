@@ -90,6 +90,26 @@ body:has(#reduced:checked) .discovery-toast,body:has(#reduced:checked) .world-tr
 @media(max-width:760px){.helm-group.steering{width:100%;justify-content:space-between}.steering .helm-button{flex:1;min-width:42px}.helm-group.actions{flex:1}.helm-group.actions .helm-button{flex:1}.helm-group.utilities{width:100%}.mission-select{margin-top:0}}
 .recovered-mark{font:700 11px var(--display);letter-spacing:.04em;color:#9ae8ca}.deck-view #recoveryPanel h2{font-size:28px}
 
+/* Full-screen perspective explorer: one world, anchored instruments. */
+#explorerScreen{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#071923;color:#effffa;overflow:hidden;font-family:Space,sans-serif;isolation:isolate}
+#explorerScreen::backdrop{background:#06131c}body.exploring-3d{overflow:hidden}
+#explorerCanvas,.explorer-vignette{position:absolute;inset:0;width:100%;height:100%;display:block}
+.explorer-vignette{pointer-events:none;background:linear-gradient(180deg,#06121dd9 0%,#06121d30 19%,transparent 40%,transparent 57%,#06121d33 72%,#06121de8 100%),radial-gradient(ellipse at 50% 42%,transparent 48%,#07121e55 100%);z-index:1}
+.exp-top,.exp-bottom{position:absolute;z-index:2;left:clamp(14px,3vw,48px);right:clamp(14px,3vw,48px);display:flex;justify-content:space-between;gap:24px;align-items:flex-start}.exp-top{top:clamp(14px,3vh,34px)}.exp-bottom{bottom:clamp(14px,3vh,34px);align-items:flex-end}
+.exp-brand,.exp-label,.exp-instruments small{font-size:10px;letter-spacing:.18em;font-weight:700;color:#add1d4;text-transform:uppercase}.exp-brand span{color:#93edcf}
+#explorerTitle{font-family:Barlow,sans-serif;font-size:clamp(32px,6vw,72px);line-height:.94;margin:8px 0 5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}#explorerSubtitle{font-size:13px;margin:0;color:#b5d6d9}
+.exp-instruments{display:flex;gap:clamp(12px,3vw,48px);margin-top:8px;text-align:center;align-items:flex-start}.exp-instruments>div{display:grid;gap:3px}.exp-instruments strong{font-family:Barlow,sans-serif;font-size:clamp(25px,3vw,42px);line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 2px 16px #031019}.exp-instruments progress{width:75px;height:3px;accent-color:#9cebd2}
+.exp-menu{display:grid;gap:8px;justify-items:end}.exp-menu>div{display:flex;gap:7px}.exp-menu label{font-size:11px;letter-spacing:.09em;color:#b4d2d4;display:flex;align-items:center;gap:7px}
+#explorerScreen select,#explorerScreen button{font-size:12px;background:#071c28bb;border:1px solid #80c9c65c;color:#e7fffa;border-radius:3px;padding:9px 11px;min-height:36px;cursor:pointer;box-shadow:0 2px 16px #0003}
+#explorerScreen button:hover,#explorerScreen button:focus-visible,#explorerScreen select:focus-visible{background:#17404e;outline:2px solid #98f2d7;outline-offset:2px}#explorerScreen button:active{background:#8ddcc9;color:#06191e}#explorerScreen kbd{font-family:inherit;font-size:10px;font-weight:700;background:#b4f5e318;border:1px solid #a2dbd047;border-radius:2px;padding:2px 4px;margin:0 3px;color:inherit}
+.exp-sonar{display:grid;gap:7px;width:200px;min-width:144px;justify-items:start}#explorerMap{width:144px;height:180px;border:1px solid #83bdbd58;border-radius:3px;background:#051a24aa}#explorerTarget{font-size:12px;line-height:1.3;color:#f6dda6;max-width:210px}#explorerScan{width:100%;accent-color:#f6dda6}
+.exp-flight{max-width:560px;flex:1;text-align:center;display:grid;gap:14px;justify-items:center}#explorerMessage{font-size:14px;color:#e4fffc;text-shadow:0 2px 10px #000;min-height:36px;max-width:400px}.exp-controls{display:grid;grid-template-columns:repeat(3,minmax(80px,1fr));gap:5px;max-width:500px;width:100%}.exp-controls button{white-space:nowrap;touch-action:none}
+.exp-sensor{display:grid;gap:8px;text-align:right;justify-items:end;max-width:245px}#explorerSignal{font-size:11px;letter-spacing:.11em;font-weight:700;color:#b8dce0;border-bottom:1px solid #568891;padding-bottom:6px}#explorerSignal[data-live="true"]{color:#93ffe2}.exp-sensor strong{font-size:16px}.exp-sensor small{font-size:10px;color:#a6c5cd}
+.exp-marker{position:absolute;z-index:2;transform:translate(-50%,-100%);font-size:12px;letter-spacing:.035em;color:#fff4d3;text-shadow:0 1px 5px #00131a;background:#081923bd;padding:6px 11px;border-bottom:1px solid #f6dda6;pointer-events:none;white-space:nowrap}.exp-marker::after{content:"";position:absolute;width:1px;height:24px;background:#f6dda6;left:50%;top:100%}.exp-toast{position:absolute;z-index:3;left:50%;top:22%;transform:translateX(-50%);color:#b6ffe5;font-family:Barlow,sans-serif;letter-spacing:.07em;text-transform:uppercase;font-size:clamp(24px,4vw,45px);text-shadow:0 1px 24px #0e253c;background:#0617208c;border-block:1px solid #98f2cfaa;padding:12px 28px;text-align:center}
+#explorerScreen [hidden]{display:none!important}#explorerScreen[data-renderer="unavailable"] .exp-marker{display:none}
+@media(max-width:850px){.exp-top,.exp-bottom{gap:12px}.exp-instruments{gap:10px}.exp-menu>div{flex-wrap:wrap;justify-content:end}.exp-menu label{display:grid;gap:3px}.exp-sonar{width:130px;min-width:110px}#explorerMap{width:105px;height:132px}.exp-sensor{max-width:145px}.exp-controls{grid-template-columns:repeat(2,minmax(68px,1fr));gap:3px}#explorerScreen button{padding:6px;font-size:11px}.exp-controls button{font-size:10px}}
+@media(max-width:600px){.exp-top{flex-wrap:wrap;align-items:flex-start}.exp-top>div:first-child{flex:1}.exp-instruments{order:3;width:100%;justify-content:center}.exp-menu{max-width:45%}.exp-menu label select{max-width:135px}#explorerTitle{font-size:35px}.exp-bottom{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exp-flight{grid-column:1/-1;grid-row:2}.exp-controls{grid-template-columns:repeat(3,minmax(65px,1fr));max-width:100%}.exp-sensor{max-width:none;justify-self:end}#explorerMessage{font-size:12px;min-height:0}.exp-sonar{gap:4px}#explorerMap{height:100px;width:80px}.exp-label{font-size:9px}}
+
 .control .consent,#camera,#stop,#liveSetup,#headerStop,.settings-panel label:has(#assist),.settings-panel label:has(#strength),.sensor-profile,#expandedPanel,.settings-panel label:has(#handsFree),.settings-panel label:has(#invertTide),.tide-chart{display:none!important}.mode-actions #practice{width:100%;background:#a5e8c9;color:#112720;font-weight:700}.monitor .meter{opacity:.4}
 
 /* Actual game-engine renders captured at 384 × 208, not external artwork. */
@@ -114,7 +134,7 @@ body:has(#reduced:checked) .discovery-toast,body:has(#reduced:checked) .world-tr
 <div id="reviewMount"><div class="review-banner" role="note"><strong>CAMERA-FREE REVIEW BUILD</strong><span>No key or camera · <a href="https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn">Original submitted live demo</a></span></div></div>
 <section class="layout" id="dive" aria-label="Dive deck">
  <div class="world">
-  <div class="world-toolbar"><div class="location"><span class="location-mark" aria-hidden="true"></span><span>EXPEDITION DECK</span></div><div class="launch-actions"><button id="quickDive" class="primary"><span>Launch dive</span><span class="play-glyph" aria-hidden="true"></span></button><button id="liveSetup" class="secondary">Live camera setup</button></div></div>
+  <div class="world-toolbar"><div class="location"><span class="location-mark" aria-hidden="true"></span><span>EXPEDITION DECK</span></div><div class="launch-actions"><button id="explorerLaunch" class="primary">Explore 3D <span aria-hidden="true">↗</span></button><button id="quickDive" class="secondary"><span>Classic dive</span><span class="play-glyph" aria-hidden="true"></span></button><button id="liveSetup" class="secondary">Live camera setup</button></div></div>
   <div class="scene" data-graphics="pending" data-mode="standby">
    <canvas id="world3d" aria-hidden="true"></canvas><canvas id="ocean" tabindex="0" aria-label="Underwater exploration scene"></canvas>
    <div class="hud"><div class="sector-lockup"><span id="worldSubtitle">Sunlit shallows</span><strong class="sector" id="sector">01 / LUMEN REEF</strong></div><div class="scene-discoveries"><span>CATALOGUED</span><strong id="discoveries">0 / 5 discoveries</strong></div></div>
@@ -169,7 +189,16 @@ body:has(#reduced:checked) .discovery-toast,body:has(#reduced:checked) .world-tr
   </div>
   <div class="console-bottom"><div class="tide-indicator"><span class="tide-symbol" aria-hidden="true">≈</span><div><span>OCEAN CURRENT</span><strong id="cockpitCurrent">Neutral</strong></div><span id="cockpitSignal" class="signal-lamp">OFFLINE</span></div><div class="effects"><h4>Living ecosystem</h4><div><span>Water current</span><strong id="flowEffect">Neutral</strong></div><div><span>Reef lighting</span><strong id="lightEffect">Ambient</strong></div><div><span>Creature motion</span><strong id="creatureEffect">Ambient</strong></div></div></div>
  </aside>
-</section></main><script type="text/plain" id="font-licenses">Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+</section></main><dialog id="explorerScreen" aria-label="BreatheQuest 3D ocean explorer">
+ <canvas id="explorerCanvas" tabindex="0" aria-label="Perspective underwater environment"></canvas><div class="explorer-vignette" aria-hidden="true"></div>
+ <header class="exp-top"><div><span class="exp-brand">BREATHE<span>QUEST</span> / EXPLORER</span><h2 id="explorerTitle">Lumen Reef</h2><p id="explorerSubtitle">Sunlit shallows</p></div>
+ <div class="exp-instruments"><div><small>DEPTH</small><strong id="explorerDepth">30 m</strong></div><div><small>HEADING</small><strong id="explorerHeading">000°</strong></div><div><small>SURVEY</small><strong id="explorerCount">0 / 5</strong><progress id="explorerProgress" max="5" value="0"></progress></div></div>
+ <div class="exp-menu"><label>Region <select id="explorerRegion"><option value="0">Lumen Reef</option><option value="1">Midnight Garden</option><option value="2">Crystal Caverns</option><option value="3">Lost Sanctuary</option><option value="4">Abyssal Kingdom</option></select></label><div><button id="explorerPause" aria-pressed="false">Pause</button><button id="explorerExit">Exit to cockpit <kbd>ESC</kbd></button></div></div></header>
+ <div id="explorerMarker" class="exp-marker" hidden></div><div id="explorerToast" class="exp-toast" role="status" hidden></div>
+ <div class="exp-bottom"><div class="exp-sonar"><span class="exp-label">SONAR / PLAN VIEW</span><canvas id="explorerMap" width="144" height="180" aria-label="Map of revealed contacts"></canvas><strong id="explorerTarget">Sonar contacts unknown</strong><progress id="explorerScan" max="1" value="0" hidden></progress><button id="explorerPing">Pulse sonar <kbd>SPACE</kbd></button></div>
+ <div class="exp-flight"><div id="explorerMessage" role="status">Pulse sonar to locate lifeforms.</div><div class="exp-controls" aria-label="Flight controls"><button data-pilot="left" aria-label="Turn left"><kbd>A</kbd> Turn left</button><button data-pilot="forward" aria-label="Move forward"><kbd>W</kbd> Forward</button><button data-pilot="reverse" aria-label="Move backward"><kbd>S</kbd> Reverse</button><button data-pilot="right" aria-label="Turn right"><kbd>D</kbd> Turn right</button><button data-pilot="rise" aria-label="Rise"><kbd>Q</kbd> Rise</button><button data-pilot="sink" aria-label="Descend"><kbd>E</kbd> Descend</button></div></div>
+ <div class="exp-sensor"><span id="explorerSignal" data-live="false">MANUAL · CAMERA OFF</span><strong id="explorerCurrent">Ambient current</strong><small id="explorerChannels">Natural breathing · game effects</small><button id="explorerStop" hidden>Stop camera</button><button id="explorerReplay">Restart survey</button></div></div>
+</dialog><script type="text/plain" id="font-licenses">Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
@@ -856,7 +885,155 @@ function createWorldRenderer(canvas){
  };
 }
 
-return {createWorldRenderer};
+return {createWorldRenderer,buildWorldGeometry,buildVesselGeometry,buildSpecimenGeometry};
+})();
+const eeModule=(()=>{
+
+// Free-roam simulation. Movement, sonar and discovery are independent of sensor access.
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),axis=n=>Number.isFinite(n)?clamp(n,-1,1):0;
+const EXPLORER_LIMITS=Object.freeze({x:4.2,minY:-1.25,maxY:3.1,minZ:-39,maxZ:0});
+const points=[[-.7,.65,-7],[3,1.75,-13],[-3,-.65,-20],[2.8,.9,-28],[-2.6,2.1,-35]];
+function createExplorer(region=0){
+ if(!Number.isInteger(region)||region<0||region>4)throw RangeError('Unknown expedition');
+ return {region,x:0,y:.6,z:-1,yaw:0,targets:points.map(([x,y,z],id)=>({id,x:region%2?-x:x,y:clamp(y+(region%3-1)*.23,-1,2.8),z})),found:new Set(),revealed:new Set(),elapsed:0,scanning:null,ping:0,cooldown:0,complete:false};
+}
+const explorerDistance=(s,t)=>Math.hypot(t.x-s.x,t.y-s.y,t.z-s.z);
+function pulseExplorer(s){
+ if(s.cooldown>0||s.complete)return 0;s.ping=1.7;s.cooldown=1.8;let count=0;
+ for(const t of s.targets)if(!s.found.has(t.id)&&explorerDistance(s,t)<=13){s.revealed.add(t.id);count++;}return count;
+}
+function stepExplorer(s,i={}){
+ if(!Number.isFinite(i.dt)||i.active===false||s.complete)return null;
+ const dt=clamp(i.dt,0,.05),f=axis(i.forward),t=axis(i.turn),v=axis(i.vertical),L=EXPLORER_LIMITS,rate=Number.isFinite(i.speed)?clamp(i.speed,.5,1.5):1;
+ s.yaw=Math.atan2(Math.sin(s.yaw+t*dt*1.75),Math.cos(s.yaw+t*dt*1.75));
+ s.x=clamp(s.x+Math.sin(s.yaw)*f*dt*4.3*rate,-L.x,L.x);s.z=clamp(s.z-Math.cos(s.yaw)*f*dt*4.3*rate,L.minZ,L.maxZ);
+ const drift=i.live===true&&i.assist===true&&!v?axis(i.flow)*.24:0;s.y=clamp(s.y+v*dt*2.4*rate+drift*dt,L.minY,L.maxY);
+ s.ping=Math.max(0,s.ping-dt);s.cooldown=Math.max(0,s.cooldown-dt);
+ let near=null;for(const p of s.targets)if(!s.found.has(p.id)&&explorerDistance(s,p)<2.25){s.revealed.add(p.id);if(!near||explorerDistance(s,p)<explorerDistance(s,near))near=p;}
+ if(!near||f||t||v){s.scanning=null;s.elapsed=0;return null;}if(s.scanning!==near.id){s.scanning=near.id;s.elapsed=0;}s.elapsed+=dt;if(s.elapsed<1.15)return null;
+ s.found.add(near.id);s.elapsed=0;s.scanning=null;s.complete=s.found.size===s.targets.length;return near.id;
+}
+function explorerReadout(s){
+ const target=s.targets.filter(t=>!s.found.has(t.id)&&s.revealed.has(t.id)).sort((a,b)=>explorerDistance(s,a)-explorerDistance(s,b))[0]||null;
+ return {target,distance:target?explorerDistance(s,target):null,deltaY:target?target.y-s.y:null,progress:s.elapsed/1.15,found:s.found.size,complete:s.complete};
+}
+
+return {createExplorer,pulseExplorer,stepExplorer,explorerReadout,EXPLORER_LIMITS};
+})();
+const erModule=(()=>{
+const {buildWorldGeometry,buildVesselGeometry,buildSpecimenGeometry}=worldModule;
+// World-space rendering with shared perspective/depth, original procedural geometry.
+
+const waterColors=[[.027,.21,.29],[.075,.075,.22],[.023,.14,.25],[.055,.17,.20],[.025,.035,.115]];
+const V=`precision mediump float;attribute vec3 aPosition,aNormal,aColor;attribute float aGlow,aSway;
+uniform mat4 uView,uProjection;uniform vec3 uPosition;uniform float uYaw,uScale,uTime,uMotion,uFlow,uWorld;
+varying vec3 vPosition,vNormal,vColor;varying float vDistance,vGlow;
+void main(){vec3 p=aPosition,n=aNormal;p.x+=sin(uTime*.9+p.y*1.2+p.z*.4)*aSway*.13*uMotion+uFlow*aSway*.08;
+ if(uWorld>.5&&aSway>1.5){p.x+=sin(uTime*.42+p.z*.3)*1.4*uMotion;p.y+=sin(uTime*.65+p.z)*.22*uMotion;}
+ float c=cos(uYaw),s=sin(uYaw);p=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)*uScale+uPosition;n=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);
+ vec4 view=uView*vec4(p,1.);gl_Position=uProjection*view;vPosition=p;vNormal=n;vColor=aColor;vGlow=aGlow;vDistance=length(view.xyz);}`;
+const F=`precision mediump float;uniform vec3 uWater,uPilot,uLamp;uniform float uTime,uDay,uPing,uLight,uTexture,uTempo;
+varying vec3 vPosition,vNormal,vColor;varying float vDistance,vGlow;
+void main(){vec3 n=normalize(vNormal);float sky=max(0.,dot(n,normalize(vec3(-.45,.87,.2))));float fill=max(0.,dot(n,normalize(vec3(.65,-.2,.7))));
+ vec3 rel=vPosition-uPilot;float range=length(rel);float beam=smoothstep(.68,.95,dot(normalize(rel+vec3(.0001)),uLamp))*exp(-range*.22)*2.;
+ vec2 p=vPosition.xz*1.15;float waves=sin(p.x*2.8+sin(p.y*1.9+uTime*.4))*sin(p.y*3.4+sin(p.x*2.4-uTime*.37));
+ float ca=pow(1.-abs(waves),12.)*uDay*max(n.y,0.)*.4;float spec=pow(max(0.,dot(n,normalize(vec3(-.25,.73,.64)))),26.);
+ float grit=sin(vPosition.x*23.+vPosition.z*12.)*sin(vPosition.y*31.-vPosition.z*17.)*.035;
+ vec3 color=vColor*(.30+sky*.83+fill*.22+ca*uLight+beam+grit)+vColor*vGlow*(.92+.10*uTempo*sin(uTime*2.+vPosition.y))+vec3(.53,.75,.82)*spec*.22;
+ float pulse=(1.7-uPing)*12.;float ring=(1.-smoothstep(.10,.52,abs(range-pulse)))*step(.001,uPing);color+=vec3(.13,.75,.67)*ring*.55;
+ float fog=1.-exp(-vDistance*(.068+uTexture*.005));color=mix(color,uWater*vec3(.82,1.12,1.28),fog*.97);gl_FragColor=vec4(pow(max(color,vec3(0.)),vec3(.86)),1.);}`;
+const BV=`attribute vec2 a;varying vec2 uv;void main(){uv=a*.5+.5;gl_Position=vec4(a,0.,1.);}`;
+const BF=`precision mediump float;varying vec2 uv;uniform vec3 water;uniform float time,day;void main(){vec2 p=uv;float ray=pow(max(0.,sin((p.x+(1.-p.y)*.36)*25.+sin(p.x*8.+time*.12))),9.);float shimmer=pow(max(0.,sin(p.x*95.+sin(p.y*20.+time*.3)*3.)),8.)*smoothstep(.78,1.,p.y);
+ vec3 col=mix(water*.30,water*vec3(1.3,1.65,1.7),pow(p.y,.85));col+=water*ray*p.y*day*.34+shimmer*day*vec3(.045,.11,.13);col*=1.-.29*dot(p-.5,p-.5);gl_FragColor=vec4(col,1.);}`;
+const PV=`precision mediump float;attribute vec3 pos;uniform mat4 view,projection;uniform float time,flow;varying float alpha;void main(){vec3 p=pos+vec3(sin(time*.32+pos.z)*.24,cos(time*.22+pos.x)*.17+flow*.12,0.);vec4 v=view*vec4(p,1.);gl_Position=projection*v;gl_PointSize=clamp(14./max(1.,-v.z),1.,3.4);alpha=.32*exp(-length(v.xyz)*.05);}`;
+const PF=`precision mediump float;varying float alpha;void main(){float a=(1.-smoothstep(.1,.5,length(gl_PointCoord-.5)))*alpha;gl_FragColor=vec4(.68,.94,.94,a);}`;
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const n=Math.hypot(...a)||1;return a.map(v=>v/n);};
+function explorerCamera({x,y,z,yaw},aspect){
+ const f=[Math.sin(yaw),0,-Math.cos(yaw)],r=[Math.cos(yaw),0,Math.sin(yaw)],eye=[x-f[0]*5.7+r[0]*.65,y+2.4,z-f[2]*5.7+r[2]*.65],target=[x+f[0]*3.6,y-.15,z+f[2]*3.6],back=unit(sub(eye,target)),right=unit(cross([0,1,0],back)),up=cross(back,right);
+ const view=new Float32Array([right[0],up[0],back[0],0,right[1],up[1],back[1],0,right[2],up[2],back[2],0,-dot(right,eye),-dot(up,eye),-dot(back,eye),1]);
+ const q=1/Math.tan(Math.PI/5.6),near=.12,far=95;return {view,projection:new Float32Array([q/aspect,0,0,0,0,q,0,0,0,0,(far+near)/(near-far),-1,0,0,2*far*near/(near-far),0]),eye};
+}
+function projectExplorer(camera,p){const apply=(m,v)=>[0,1,2,3].map(i=>m[i]*v[0]+m[i+4]*v[1]+m[i+8]*v[2]+m[i+12]*v[3]);const v=apply(camera.projection,apply(camera.view,[...p,1]));if(v[3]<=0)return null;const x=v[0]/v[3],y=v[1]/v[3];return Math.abs(x)>1||Math.abs(y)>1?null:{x:(x+1)/2,y:(1-y)/2};}
+function createExplorerRenderer(canvas){
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'low-power'});if(!gl)return null;
+ let current=-1,world=null;
+ const program=(vs,fs)=>{const p=gl.createProgram();for(const [type,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s);gl.deleteShader(s);}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p;};
+ const mesh=data=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {b,count:data.length/11};};
+ const p=program(V,F),bg=program(BV,BF),particlesProgram=program(PV,PF),quad=gl.createBuffer(),particleBuffer=gl.createBuffer();
+ let seed=209;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296),particles=[];for(let i=0;i<380;i++)particles.push((random()-.5)*28,-3.1+random()*10,3-random()*47);
+ gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(particles),gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+ const vessel=mesh(buildVesselGeometry()),creatures=Array.from({length:5},(_,i)=>mesh(buildSpecimenGeometry(i)));
+ const u=Object.fromEntries(['uView','uProjection','uPosition','uYaw','uScale','uTime','uMotion','uFlow','uWorld','uWater','uPilot','uLamp','uDay','uPing','uLight','uTexture','uTempo'].map(n=>[n,gl.getUniformLocation(p,n)]));
+ const attr=[['aPosition',3,0],['aNormal',3,3],['aColor',3,6],['aGlow',1,9],['aSway',1,10]].map(([n,size,offset])=>[gl.getAttribLocation(p,n),size,offset*4]);
+ const f=(n,v)=>gl.uniform1f(u[n],v),vec=(n,v)=>gl.uniform3fv(u[n],v),draw=(m,pos,yaw,scale,isWorld=0)=>{vec('uPosition',pos);f('uYaw',yaw);f('uScale',scale);f('uWorld',isWorld);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);for(const [a,s,o] of attr)if(a>=0){gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,s,gl.FLOAT,false,44,o);}gl.drawArrays(gl.TRIANGLES,0,m.count);};
+ return {render(state,terrain,{time=0,motion=true,flow=0,illumination=1,texture=null,tempo=null,quality='auto'}={}){
+  if(gl.isContextLost())return null;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return null;
+  const ratio=quality==='low'?.65:Math.min(globalThis.devicePixelRatio||1,quality==='high'?1.7:1.05),width=Math.max(1,Math.round(w*ratio)),height=Math.max(1,Math.round(h*ratio));if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+  if(current!==state.region){if(world)gl.deleteBuffer(world.b);world=mesh(buildWorldGeometry(terrain));current=state.region;}
+  const cam=explorerCamera(state,width/height),water=waterColors[state.region],day=[1,.36,.54,.75,.14][state.region],t=motion?time%180:0;
+  gl.viewport(0,0,width,height);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(bg);for(const [a] of attr)if(a>=0)gl.disableVertexAttribArray(a);
+  gl.bindBuffer(gl.ARRAY_BUFFER,quad);const a=gl.getAttribLocation(bg,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);gl.uniform3fv(gl.getUniformLocation(bg,'water'),water);gl.uniform1f(gl.getUniformLocation(bg,'time'),t);gl.uniform1f(gl.getUniformLocation(bg,'day'),day);gl.drawArrays(gl.TRIANGLES,0,6);
+  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.useProgram(p);gl.uniformMatrix4fv(u.uView,false,cam.view);gl.uniformMatrix4fv(u.uProjection,false,cam.projection);vec('uWater',water);vec('uPilot',[state.x,state.y,state.z]);vec('uLamp',[Math.sin(state.yaw),0,-Math.cos(state.yaw)]);f('uTime',t);f('uMotion',motion?1:0);f('uFlow',motion?flow:0);f('uDay',day);f('uPing',state.ping);f('uLight',illumination);f('uTexture',motion&&Number.isFinite(texture)?Math.max(0,Math.min(1,texture)):0);f('uTempo',motion&&Number.isFinite(tempo)?Math.max(0,Math.min(2.5,tempo)):0);
+  draw(world,[0,0,0],0,1,1);for(const c of state.targets)draw(creatures[c.id],[c.x,c.y,c.z],c.id*.78+(motion?Math.sin(t*.55+c.id)*.35:0),c.id===1?1.3:.85);draw(vessel,[state.x,state.y,state.z],Math.PI/2-state.yaw,.88);
+  if(quality!=='low'){for(const [a] of attr)if(a>=0)gl.disableVertexAttribArray(a);gl.useProgram(particlesProgram);gl.bindBuffer(gl.ARRAY_BUFFER,particleBuffer);const pos=gl.getAttribLocation(particlesProgram,'pos');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,0,0);gl.uniformMatrix4fv(gl.getUniformLocation(particlesProgram,'view'),false,cam.view);gl.uniformMatrix4fv(gl.getUniformLocation(particlesProgram,'projection'),false,cam.projection);gl.uniform1f(gl.getUniformLocation(particlesProgram,'time'),t);gl.uniform1f(gl.getUniformLocation(particlesProgram,'flow'),motion?flow:0);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.drawArrays(gl.POINTS,0,particles.length/3);gl.depthMask(true);gl.disable(gl.BLEND);gl.disableVertexAttribArray(pos);}
+  return cam;
+ }};
+}
+
+return {createExplorerRenderer,projectExplorer};
+})();
+const explorerModule=(()=>{
+const {REGIONS}=diveModule;const {createExplorer,pulseExplorer,stepExplorer,explorerReadout,EXPLORER_LIMITS}=eeModule;const {createExplorerRenderer,projectExplorer}=erModule;
+
+
+
+const get=id=>document.getElementById(id);
+function setupExplorer({signal,settings,stopSignal,onOpen,onClose}){
+ const dialog=get('explorerScreen'),canvas=get('explorerCanvas'),map=get('explorerMap'),ctx=map.getContext('2d'),keys=new Set(),held=new Map(),states=new Map();
+ let renderer=null,state=null,raf=0,last=0,paused=false,failed=false,toastUntil=0,trigger=null;
+ const keyMap={w:'forward',arrowup:'forward',s:'reverse',arrowdown:'reverse',a:'left',arrowleft:'left',d:'right',arrowright:'right',q:'rise',e:'sink'};
+ const pressed=name=>[...keys].some(k=>keyMap[k]===name)||[...held.values()].some(v=>v===name);
+ const value=(a,b)=>Number(pressed(a))-Number(pressed(b));
+ const say=message=>{if(get('explorerMessage').textContent!==message)get('explorerMessage').textContent=message;};
+ const resetInputs=()=>{keys.clear();held.clear();};
+ function choose(region){
+  if(!states.has(region))states.set(region,createExplorer(region));state=states.get(region);get('explorerRegion').value=String(region);get('explorerTitle').textContent=REGIONS[region].name;get('explorerSubtitle').textContent=REGIONS[region].subtitle;say('Pulse sonar to locate lifeforms. Approach and release controls to survey.');get('explorerToast').hidden=true;toastUntil=0;resetInputs();
+ }
+ function readout(read){
+  get('explorerTarget').textContent=read.complete?'REGION SURVEYED':read.target?REGIONS[state.region].life[read.target.id].name+' · '+read.distance.toFixed(1)+' m · '+(Math.abs(read.deltaY)<.6?'level':read.deltaY>0?'rise':'descend'):'Sonar contacts unknown';
+ }
+ function pulse(){if(paused||failed||!state||state.cooldown>0)return;const n=pulseExplorer(state);readout(explorerReadout(state));if(state.ping>0)say(n?n+' lifeform contact'+(n===1?'':'s')+' located. Follow the radar.':'Sonar sweep — explore farther into the reef.');}
+ function setPause(v){paused=v;resetInputs();get('explorerPause').textContent=v?'Resume':'Pause';get('explorerPause').setAttribute('aria-pressed',String(v));if(v)say('Dive paused. Stop camera separately if desired.');else if(state)say('Pulse sonar to locate lifeforms. Approach and release controls to survey.');}
+ function drawMap(read){const w=map.width,h=map.height,L=EXPLORER_LIMITS;ctx.clearRect(0,0,w,h);ctx.fillStyle='#071c26bb';ctx.fillRect(0,0,w,h);const point=(x,z)=>[w*.5+x/(L.x*2)*w*.70,12+(-z)/(-L.minZ)*(h-24)];ctx.strokeStyle='#579c9a38';ctx.lineWidth=1;for(let z=0;z>=L.minZ;z-=5){const [,y]=point(0,z);ctx.beginPath();ctx.moveTo(8,y);ctx.lineTo(w-8,y);ctx.stroke();}
+  for(const t of state.targets){if(!state.revealed.has(t.id)&&!state.found.has(t.id))continue;const [x,y]=point(t.x,t.z);ctx.fillStyle=state.found.has(t.id)?'#499789':'#fad49a';ctx.beginPath();ctx.arc(x,y,read.target?.id===t.id?5:3.5,0,Math.PI*2);ctx.fill();}
+  const [x,y]=point(state.x,state.z);ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI-state.yaw);ctx.fillStyle='#aefff0';ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,3);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();}
+ function frame(now){
+  if(!dialog.open)return;const dt=Math.min(.25,Math.max(0,(now-last)/1000));last=now;const config=settings(),sig=signal(),active=!paused&&!failed&&!document.hidden;
+  let event=null;for(let r=dt;r>0;r-=.05){const result=stepExplorer(state,{dt:Math.min(.05,r),forward:value('forward','reverse'),turn:value('right','left'),vertical:value('rise','sink'),live:sig.live,flow:-sig.flow,assist:config.assist,speed:config.speed,active});if(result!==null)event=result;}
+  if(active&&event!==null){get('explorerToast').textContent='Surveyed · '+REGIONS[state.region].life[event].name;get('explorerToast').hidden=false;toastUntil=now+3500;say(state.complete?'Survey complete. Choose another region or return to cockpit.':'Discovery logged. Pulse sonar for the next contact.');}
+  if(now>toastUntil)get('explorerToast').hidden=true;const read=explorerReadout(state);canvas.dataset.position=[state.x,state.y,state.z].map(v=>v.toFixed(2)).join(',');
+  get('explorerDepth').textContent=(32-state.y*3).toFixed(0)+' m';get('explorerHeading').textContent=String(Math.round((state.yaw*180/Math.PI+360)%360)).padStart(3,'0')+'°';get('explorerCount').textContent=read.found+' / 5';get('explorerProgress').value=read.found;
+  get('explorerSignal').textContent=sig.live?'VALIDATED LIVE TIDE':sig.session?'SIGNAL WARMING':'MANUAL · CAMERA OFF';get('explorerSignal').dataset.live=String(sig.live);get('explorerStop').hidden=!sig.session;
+  get('explorerCurrent').textContent=sig.live?(Math.abs(sig.flow)<.02?'Current neutral':sig.flow>0?'Current descending':'Current rising'):'Ambient current';get('explorerChannels').textContent=[sig.texture!==null?'Water texture':'',sig.tempo!==null?'Glow rhythm':''].filter(Boolean).join(' · ')||'Natural breathing · game effects';
+  get('explorerScan').value=read.progress;get('explorerScan').hidden=state.scanning===null;readout(read);drawMap(read);
+  if(!failed)try{const camera=renderer?.render(state,REGIONS[state.region].terrain,{time:now/1000,motion:!config.reduced&&!paused,flow:sig.flow,illumination:sig.illumination,texture:sig.texture,tempo:sig.tempo,quality:config.quality});
+   if(!camera){failed=true;dialog.dataset.renderer='unavailable';say('3D renderer unavailable. Return to cockpit for the compatible game.');}
+   else{dialog.dataset.renderer='webgl';const mark=get('explorerMarker'),p=read.target?projectExplorer(camera,[read.target.x,read.target.y+.9,read.target.z]):null;mark.hidden=!p;if(p){mark.style.left=p.x*100+'%';mark.style.top=p.y*100+'%';mark.textContent=REGIONS[state.region].life[read.target.id].name;}}
+  }catch(error){console.warn('BreatheQuest Explorer render:',error?.message);failed=true;dialog.dataset.renderer='unavailable';say('3D renderer unavailable. Return to cockpit for the compatible game.');}
+  raf=requestAnimationFrame(frame);
+ }
+ function close(){if(!dialog.open)return;cancelAnimationFrame(raf);resetInputs();dialog.close();document.body.classList.remove('exploring-3d');onClose();trigger?.focus();}
+ function open(region){if(dialog.open)return;trigger=document.activeElement;onOpen();document.body.classList.add('exploring-3d');dialog.showModal();choose(region);setPause(false);try{if(!renderer)renderer=createExplorerRenderer(canvas);failed=!renderer;}catch(error){console.warn('Explorer initialization:',error?.message);failed=true;}dialog.dataset.renderer=failed?'unavailable':'pending';if(failed)say('3D renderer unavailable. Return to cockpit for the compatible game.');canvas.focus();last=performance.now();raf=requestAnimationFrame(frame);}
+ get('explorerExit').onclick=close;dialog.addEventListener('cancel',e=>{e.preventDefault();close();});get('explorerPause').onclick=()=>setPause(!paused);get('explorerPing').onclick=pulse;get('explorerStop').onclick=stopSignal;get('explorerRegion').onchange=e=>choose(Number(e.target.value));get('explorerReplay').onclick=()=>{const r=state.region;states.delete(r);choose(r);};canvas.onclick=()=>canvas.focus();
+ addEventListener('keydown',e=>{if(!dialog.open||['SELECT','INPUT','TEXTAREA'].includes(e.target?.tagName))return;const k=e.key.toLowerCase();if((e.code==='Space'||k===' ')&&e.target?.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)pulse();}if(Object.hasOwn(keyMap,k)){e.preventDefault();keys.add(k);}});
+ addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',resetInputs);document.addEventListener('visibilitychange',resetInputs);
+ for(const b of dialog.querySelectorAll('[data-pilot]')){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.set(e.pointerId,b.dataset.pilot);};b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>held.delete(e.pointerId);b.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();held.set('keyboard-'+b.dataset.pilot,b.dataset.pilot);}};b.onkeyup=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();held.delete('keyboard-'+b.dataset.pilot);}};b.onblur=()=>held.delete('keyboard-'+b.dataset.pilot);}
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;dialog.dataset.renderer='unavailable';say('Graphics context lost. Return to cockpit.');});canvas.addEventListener('webglcontextrestored',()=>{renderer=null;try{renderer=createExplorerRenderer(canvas);failed=!renderer;}catch{failed=true;}});
+ return {open,active:()=>dialog.open};
+}
+
+return {setupExplorer};
 })();
 const expeditionModule=(()=>{
 
@@ -1077,12 +1254,14 @@ const {REGIONS,makeDive,stepDive,navigationReadout}=diveModule;
 const {loadJournal,saveJournal,clearJournal,foundInRegion,totalLife,regionComplete,unlockedRegion,nextRegion}=journalModule;
 const {ecosystemState,signalState}=ecosystemModule;
 const {paintScenery}=sceneryModule;
-const {createWorldRenderer}=worldModule;
+const {createWorldRenderer,buildWorldGeometry,buildVesselGeometry,buildSpecimenGeometry}=worldModule;
+const {setupExplorer}=explorerModule;
 const {LANDMARKS,mapLandmark,landmarkHint,TideHistory}=expeditionModule;
 const {OceanAudio}=audioModule;
 const {ECHO_COURSES,echoStatus,echoPulse,ambientChannels,EchoDwell}=echoModule;
 const {SWITCH_ACTIONS,SwitchScanner,SwitchTrial}=switchModule;
 const {RECOVERY_ROUTES,RECOVERY_BOUNDS,createRecovery,movePilot,recoveryReadout,recoveryPing,stepRecovery,readRecoveries,saveRecoveries}=recoveryModule;
+
 
 
 
@@ -1288,6 +1467,15 @@ $('camera').disabled=true;$('consent').disabled=true;$('liveSetup').disabled=tru
 $('practice').onclick=()=>{mode='practice';canvas.focus();tide=0;live=false;$('hint').textContent='Manual controls only. No camera or biometric data.';$('sceneMsg').textContent='Explore the reef using the arrow controls.';updateUI();};
 $('quickDive').onclick=()=>{openDeck('mission');$('practice').click();$('dive').scrollIntoView({block:'start',behavior:reduced?'instant':'smooth'});};
 $('liveSetup').onclick=()=>{openDeck('sensors',{scroll:true});$('consent').focus();$('consent').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});};
+const explorer=setupExplorer({
+ signal:()=>{const v=ecosystemState({live:live&&mode==='live',tide,reduced,strength:Number($('strength').value)});const extra=ambientChannels(expanded,v.source==='live'&&Number($('strength').value)>0,reduced);return {live:v.source==='live',flow:v.flow,illumination:v.illumination,session:['live','connecting'].includes(mode),...extra};},
+ settings:()=>({reduced,quality:$('graphicsQuality').value,speed:Number($('speed').value),assist:$('assist').checked&&expanded?.talking!==true}),
+ stopSignal:()=>$('stop').click(),
+ onOpen:()=>{keys.clear();steer=0;lateral=0;audio.update({depth:dive.depth,steer:0,horizontal:0,active:false});},
+ onClose:()=>{keys.clear();steer=0;lateral=0;}
+});
+$('explorerLaunch').onclick=()=>explorer.open(dive.region);
+
 
 function pilotPosition(){return {x:dive.x,y:dive.depth};}
 function setRecovery(enable){
@@ -1334,7 +1522,7 @@ function ping(){
 $('ping').onclick=ping;
 $('pause').onclick=()=>{paused=!paused;pingAt=-Infinity;keys.clear();steer=0;lateral=0;$('pause').setAttribute('aria-pressed',String(paused));$('pause').textContent=paused?'Resume exploration':'Pause exploration';$('sceneMsg').textContent=paused?'Exploration paused.':'Exploration resumed.';};
 $('restart').onclick=()=>{pingAt=-Infinity;dive=startDive(dive.region);if(recovery)recovery.elapsed=0;renderJournal();$('sceneMsg').textContent=recovery?'Pilot recentered. Continue recovery.':'New dive. Explore the reef.';updateUI();};
-addEventListener('keydown',e=>{if(e.code==='Space'&&switchMode&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)selectSwitch();return;}if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;lateral=0;});
+addEventListener('keydown',e=>{if(explorer.active())return;if(e.code==='Space'&&switchMode&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)selectSwitch();return;}if(e.code==='Space'&&document.activeElement===canvas){e.preventDefault();if(!e.repeat)ping();return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','s','a','d','W','S','A','D'].includes(e.key)&&!['INPUT','SUMMARY','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(e.key.toLowerCase());}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>{keys.clear();steer=0;lateral=0;});
 for(const [id,v] of [['up',-1],['down',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steer=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>steer=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode))dive.depth=Math.max(.13,Math.min(.87,dive.depth+v*.065*Number($('speed').value)));};}
 for(const [id,v] of [['left',-1],['right',1]]){const b=$(id);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);lateral=v;facing=v;};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>lateral=0;b.onclick=e=>{if(!paused&&e.detail===0&&['practice','live'].includes(mode)){dive.x=movePilot(movePilot(dive.x,v,.05,Number($('speed').value)),v,.05,Number($('speed').value));facing=v;if(recovery)recovery.elapsed=0;}};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();steer=0;lateral=0;$('audioToggle').checked=false;void audio.setEnabled(false);}});
@@ -1395,6 +1583,7 @@ function updateObjective(active){
 function draw(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h){requestAnimationFrame(draw);return;}
  if(mode==='live'&&live&&now-lastStatusAt>1800){live=false;tide=0;quality='warming';onFreshnessLost();$('hint').textContent='Waiting for fresh SDK status. Manual steering is available.';updateUI();}
+ if(explorer.active()){requestAnimationFrame(draw);return;}
  scanTick(now);
  const active=!paused&&['practice','live'].includes(mode),life=REGIONS[dive.region].life;
  $('echoPulse').disabled=!!recovery||!active||echoProgress[dive.region]===3;

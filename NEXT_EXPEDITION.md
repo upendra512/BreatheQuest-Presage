@@ -59,3 +59,12 @@ The optional **Recovery ops** view in Dive adds five multi-stage sorties. It doe
 The new underwater lighting and smooth-normal vehicle, specimen and instrument meshes are generated in `world3d.js`. Atlas thumbnails are actual camera-free engine captures. All gameplay is available if WebGL fails. See `GRAPHICS.md` for details.
 
 Browser tests cover the five recovery routes via real keyboard movement, sonar, dwell, dock and journal reset. No user webcam or biometrics are simulated for evidence. The original contest repository branch, article and demo remain untouched.
+
+
+## Perspective Explorer mode
+
+**Explore 3D** is an optional world-space, third-person perspective survey across the five regions. It uses one WebGL depth buffer for terrain, vehicle, lifeforms and water particles. Original procedural meshes, lighting, caustics, volumetric-style fog, sonar sweep, positional markers and minimal HUD create an in-world view. Travel with W/S, turn A/D, rise/descend Q/E, Space to reveal nearby lifeforms; release controls near each target to survey. Five contacts per region; region selection and restart do not change the classic journal. Explorer progress is in memory only. Motion is bounded rather than full mesh collision physics.
+
+Live camera sessions are started explicitly in the existing sensor console; entering Explorer does not start a camera. Fresh validated chest motion gently affects vertical drift and lighting when enabled, while optional validated rate texture and pulse tempo affect water and glow. Missing/disabled/reduced signals stay neutral; manual vertical motion always overrides drift. Stop camera inside Explorer or return to the console. No signal is required for discovery.
+
+Visual inspiration, not copied designs or assets: [Underwater Game](https://dribbble.com/shots/24148285-Underwater-game), [Unity Underwater Game](https://dribbble.com/shots/1760017-Unity-Underwater-Game), and [Underwater Adventures](https://dribbble.com/shots/1147557-Underwater-Adventures-Select-Level). WebGL required for Explorer; return to classic compatibility mode if unavailable. The offline preview is camera-free only. Verify with `npm run check && npm test`, `node scripts/build_practice.mjs` and `python scripts/explorer_smoke.py`. A new live webcam recording from the entrant is still needed for upgraded demo evidence. No paid assets or APIs.

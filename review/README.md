@@ -6,8 +6,9 @@ This optional artifact is separate from the original SmartSpectra-powered submis
 
 1. Download [BreatheQuest_Practice.html](./BreatheQuest_Practice.html) using GitHub's Download raw file button.
 2. Open the downloaded file in a modern browser. No Node.js, API key, webcam, or server is needed.
-3. Choose **Start expedition**. Use W/S, the arrow keys, or the console buttons. Release near a lifeform and wait for the scan. Complete the reef to unlock the next world.
-4. Try reduced motion, gentle steering, or high contrast in Settings. The journal contains discovery IDs only (browser storage availability can vary for local files).
+3. Choose **Explore 3D** for a full-screen free-roam survey. Use W/S to move, A/D to turn, Q/E for depth, Space for sonar. Approach a contact and release controls to survey. Choose any region; Escape returns to the cockpit.
+4. Choose **Classic dive** or **Start expedition** for the original game. Use W/S, the arrow keys, or the console buttons. Release near a lifeform and wait for the scan. Complete the reef to unlock the next world.
+5. Try reduced motion, gentle steering, or high contrast in Settings. The journal contains discovery IDs only (browser storage availability can vary for local files).
 
 ## Optional reviewer feedback
 

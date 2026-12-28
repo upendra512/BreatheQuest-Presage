@@ -17,7 +17,10 @@ const dive=['REGIONS','makeDive','stepDive','navigationReadout'];
 const journal=['loadJournal','saveJournal','clearJournal','foundInRegion','totalLife','regionComplete','unlockedRegion','nextRegion'];
 const ecosystem=['ecosystemState','signalState'];
 const scenery=['paintScenery'];
-const world=['createWorldRenderer'];
+const world=['createWorldRenderer','buildWorldGeometry','buildVesselGeometry','buildSpecimenGeometry'];
+const ee=['createExplorer','pulseExplorer','stepExplorer','explorerReadout','EXPLORER_LIMITS'];
+const er=['createExplorerRenderer','projectExplorer'];
+const explorer=['setupExplorer'];
 const expedition=['LANDMARKS','mapLandmark','landmarkHint','TideHistory'];
 const audio=['OceanAudio'];
 const echo=['ECHO_COURSES','echoStatus','echoPulse','ambientChannels','EchoDwell'];
@@ -28,12 +31,15 @@ let script=bundle('dive-engine.js','diveModule',dive)
   +bundle('ecosystem.js','ecosystemModule',ecosystem)
   +bundle('scenery.js','sceneryModule',scenery)
   +bundle('world3d.js','worldModule',world)
+  +bundle('explorer-engine.js','eeModule',ee)
+  +bundle('explorer-renderer.js','erModule',er,'const {buildWorldGeometry,buildVesselGeometry,buildSpecimenGeometry}=worldModule;')
+  +bundle('explorer.js','explorerModule',explorer,'const {REGIONS}=diveModule;const {'+ee+'}=eeModule;const {'+er+'}=erModule;')
   +bundle('expedition.js','expeditionModule',expedition)
   +bundle('ocean-audio.js','audioModule',audio)
   +bundle('echo-course.js','echoModule',echo)
   +bundle('switch-access.js','switchModule',access)
   +bundle('recovery.js','recoveryModule',recover)
-  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\nconst {${expedition}}=expeditionModule;\nconst {${audio}}=audioModule;\nconst {${echo}}=echoModule;\nconst {${access}}=switchModule;\nconst {${recover}}=recoveryModule;\n`;
+  +`const {${dive}}=diveModule;\nconst {${journal}}=journalModule;\nconst {${ecosystem}}=ecosystemModule;\nconst {${scenery}}=sceneryModule;\nconst {${world}}=worldModule;\nconst {${explorer}}=explorerModule;\nconst {${expedition}}=expeditionModule;\nconst {${audio}}=audioModule;\nconst {${echo}}=echoModule;\nconst {${access}}=switchModule;\nconst {${recover}}=recoveryModule;\n`;
 let game=read('game.js').replace(/^import .+;$/gm,'');
 const begin=game.indexOf('let receipt=null;'),end=game.indexOf("$('quickDive').onclick=");
 if(begin<0||end<=begin)throw Error('Live section boundary changed');
