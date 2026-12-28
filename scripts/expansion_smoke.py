@@ -48,12 +48,14 @@ with sync_playwright() as p:
     expect(page.locator('#switchActivate')).to_contain_text('Up')
     before=depth()
     page.locator('#switchActivate').click()
-    assert depth()<before
+    # The switch changes the model immediately; the pointer is rendered by requestAnimationFrame.
+    # Wait for that visible change rather than racing the next paint.
+    page.wait_for_function("before => parseFloat(document.querySelector('#pointer').style.top) < before", arg=before, timeout=1200)
     page.locator('#switchInterval').select_option('1500')
     expect(page.locator('#switchActivate')).to_contain_text('Down',timeout=2500)
     before=depth()
     page.locator('#switchActivate').press('Space')
-    assert depth()>before
+    page.wait_for_function("before => parseFloat(document.querySelector('#pointer').style.top) > before", arg=before, timeout=1200)
     page.locator('#switchToggle').click()
     expect(page.locator('#switchDeck')).to_be_hidden()
     page.locator('#tab-journal').click()
