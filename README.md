@@ -1,4 +1,13 @@
-# BreatheQuest 2.0 — The Living Tide
+# BreatheQuest 2.1 — The Living Tide Expedition
+
+## December 28, 2026 — final 2.1 expedition update
+
+[Final narrated and captioned demo (2 minutes)](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.1.0) · [Existing DEV entry](https://dev.to/upendrasingh/breathequest-20-the-living-tide-an-ocean-that-moves-with-you-34cn) · [Expansion guide](NEXT_EXPEDITION.md) · [Passing Windows, Ubuntu and browser checks](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/52244699565)
+
+This release expands the original game with original perspective WebGL exploration, sonar, acoustic cartography, optional recovery sorties, a redesigned cockpit and accessible single-input scan controls. All 25 discoveries across five regions remain available without camera access. The actual fresh Windows recording shows consent, validated changing live chest-motion tide, all four optional readiness channels (breathing rate, pulse, talking and blink) and more than 2,000 live samples; the experimental blink trial did not pass (0/3 prompted hits), so camera switch activation remained disabled. Manual switch scanning and automatic camera session expiry are shown separately. Readiness is not proof of clinical accuracy or reliable blink control. The practice HTML is camera-free; free API key access is needed only for live mode. No paid assets or API subscription were used.
+
+The 84-test unit suite passed on Windows and Ubuntu, and all seven browser smoke scripts passed. The original 77-second v2.0.0 release, observations and checklist below are retained as historical evidence.
+
 
 Solo entry for Presage SmartSpectra SDK Challenge: Round Two. A non-medical underwater exploration game. A live camera-derived chest-motion trace creates gentle tide movement in the world and vessel; manual steering is always available. Explore five sequentially unlocked worlds and collect 25 distinct fictional lifeforms in your field journal. No rewards for reaching a particular breathing rate, holding breath, or performing breathing exercises.
 
