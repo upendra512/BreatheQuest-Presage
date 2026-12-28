@@ -1,4 +1,8 @@
-# BreatheQuest — Next Expedition (separate development branch)
+# BreatheQuest — Next Expedition (merged December 28, 2026)
+
+**Final update:** This was developed on a separate branch to protect the original v2.0.0 submission. The verified implementation was merged on December 28 before the contest deadline. The [new real live recording and release](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.1.0) supersede the earlier statements below that a fresh recording was still needed: four optional channels reported readiness, the live chest tide changed and the sample counter passed 2,000; the experimental blink trial failed (0/3 prompted hits) and camera switch control remained disabled. The recording also shows manual switch scanning and automatic expiry. It is not a medical or clinical accuracy evaluation. The [original v2.0.0 release](https://github.com/upendra512/BreatheQuest-Presage/releases/tag/v2.0.0) and old recording remain intact. Windows/Ubuntu tests and all seven browser smoke scripts passed on the [verified source commit](https://github.com/upendra512/BreatheQuest-Presage/actions/runs/52244699565).
+
+## Development notes (historical context)
  
 This branch is a later product iteration, **not evidence for the existing Presage contest submission**. Its optional live features remain experimental. The user reported that the expanded live mode worked on their laptop; the cockpit redesign does not independently establish fresh signal validity. The submitted main branch, earlier contest-polish branch, article and recorded demo are untouched. No paid service, new dependency, external hosting or biometric replay was added.
 
